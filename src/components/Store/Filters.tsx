@@ -5,10 +5,6 @@ interface FiltersProps {
   setSearchQuery: (q: string) => void;
   selectedCategory: string;
   setSelectedCategory: (cat: string) => void;
-  selectedFlower: string;
-  setSelectedFlower: (flower: string) => void;
-  selectedColor: string;
-  setSelectedColor: (color: string) => void;
   priceRange: string;
   setPriceRange: (range: string) => void;
   sortBy: string;
@@ -20,10 +16,6 @@ export default function Filters({
   setSearchQuery,
   selectedCategory,
   setSelectedCategory,
-  selectedFlower,
-  setSelectedFlower,
-  selectedColor,
-  setSelectedColor,
   priceRange,
   setPriceRange,
   sortBy,
@@ -38,27 +30,6 @@ export default function Filters({
     { id: "custom", label: "Gift / Abstraction" },
     { id: "plushies", label: "Plushies" },
     { id: "accessories", label: "Accessories" },
-  ];
-
-  const FLOWERS = [
-    { id: "all", label: "All Flowers" },
-    { id: "Roses", label: "Roses" },
-    { id: "Lilies", label: "Lilies" },
-    { id: "Tulips", label: "Tulips" },
-    { id: "Sunflowers", label: "Sunflowers" },
-    { id: "Gerbera Daisies", label: "Gerbera" },
-    { id: "Orchids", label: "Orchids" },
-    { id: "Lavender", label: "Lavender" },
-  ];
-
-  const COLORS = [
-    { id: "all", label: "All Colors" },
-    { id: "Pink", label: "Pink" },
-    { id: "Red", label: "Red" },
-    { id: "Yellow", label: "Yellow" },
-    { id: "White", label: "White" },
-    { id: "Beige", label: "Beige" },
-    { id: "Lavender", label: "Lavender" },
   ];
 
   const PRICES = [
@@ -111,7 +82,7 @@ export default function Filters({
       </div>
 
       {/* Filter Rows */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 border-t border-[color:var(--border)] pt-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-[color:var(--border)] pt-6">
         {/* Category */}
         <div className="space-y-1.5">
           <label className="text-[10px] uppercase tracking-wider text-[color:var(--muted-foreground)] font-semibold">
@@ -125,42 +96,6 @@ export default function Filters({
             {CATEGORIES.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.label}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        {/* Flower Type */}
-        <div className="space-y-1.5">
-          <label className="text-[10px] uppercase tracking-wider text-[color:var(--muted-foreground)] font-semibold">
-            Flower Type
-          </label>
-          <select
-            value={selectedFlower}
-            onChange={(e) => setSelectedFlower(e.target.value)}
-            className="w-full bg-[color:var(--ivory)]/30 border border-[color:var(--border)] rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-[color:var(--olive)]"
-          >
-            {FLOWERS.map((f) => (
-              <option key={f.id} value={f.id}>
-                {f.label}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        {/* Color */}
-        <div className="space-y-1.5">
-          <label className="text-[10px] uppercase tracking-wider text-[color:var(--muted-foreground)] font-semibold">
-            Color
-          </label>
-          <select
-            value={selectedColor}
-            onChange={(e) => setSelectedColor(e.target.value)}
-            className="w-full bg-[color:var(--ivory)]/30 border border-[color:var(--border)] rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-[color:var(--olive)]"
-          >
-            {COLORS.map((col) => (
-              <option key={col.id} value={col.id}>
-                {col.label}
               </option>
             ))}
           </select>

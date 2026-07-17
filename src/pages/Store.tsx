@@ -13,42 +13,15 @@ import lampImg from "@/assets/images/collections/lamp.jpg";
 
 // Real product photography
 import img_1 from "@/assets/images/collections/20251103_180644.jpg";
-import img_2 from "@/assets/images/collections/20251103_180705(0)(1).jpg";
 import img_3 from "@/assets/images/collections/20251114_171304.jpg";
 import img_4 from "@/assets/images/collections/20251128_092317.jpg";
-import img_5 from "@/assets/images/collections/20251201_165332.jpg";
-import img_6 from "@/assets/images/collections/20251219_113819.jpg";
-import img_7 from "@/assets/images/collections/20260103_112701.jpg";
-import img_8 from "@/assets/images/collections/20260326_191457.jpg";
-import img_9 from "@/assets/images/collections/20260327_101000.jpg";
-import img_10 from "@/assets/images/collections/20260330_093113.jpg";
-import img_11 from "@/assets/images/collections/20260330_093128.jpg";
 import img_12 from "@/assets/images/collections/20260424_155841.jpg";
 import img_13 from "@/assets/images/collections/20260429_172500.jpg";
-import img_14 from "@/assets/images/collections/20260429_180635(0)(1).jpg";
-import img_15 from "@/assets/images/collections/20260503_185611.jpg";
-import img_16 from "@/assets/images/collections/20260505_171127(2).jpg";
-import img_17 from "@/assets/images/collections/20260507_170750(0)(1).jpg";
-import img_18 from "@/assets/images/collections/20260507_170750(0)(2).jpg";
-import img_19 from "@/assets/images/collections/20260606_164004.jpg";
-import img_20 from "@/assets/images/collections/20260621_095221(0)(1).jpg";
-import img_21 from "@/assets/images/collections/20260621_104812.jpg";
-import img_22 from "@/assets/images/collections/20260703_184254.jpg";
-import img_23 from "@/assets/images/collections/20260708_184537.jpg";
-import img_24 from "@/assets/images/collections/20260708_184549.jpg";
-import img_25 from "@/assets/images/collections/20260710_111755(0).jpg";
-import img_26 from "@/assets/images/collections/20260714_104550.jpg";
-import img_27 from "@/assets/images/collections/20260715_155908.jpg";
-import img_28 from "@/assets/images/collections/20260715_155950.jpg";
 import img_29 from "@/assets/images/collections/20260715_160111.jpg";
 import img_30 from "@/assets/images/collections/20260715_160112.jpg";
 import img_31 from "@/assets/images/collections/20260715_160333.jpg";
 import img_32 from "@/assets/images/collections/20260715_160352.jpg";
 import img_33 from "@/assets/images/collections/20260715_160436.jpg";
-import img_34 from "@/assets/images/collections/20260715_164938.jpg";
-import img_35 from "@/assets/images/collections/20260715_181606.jpg";
-import img_36 from "@/assets/images/collections/20260715_182002.jpg";
-import img_37 from "@/assets/images/collections/20260716_180715.jpg";
 import img_38 from "@/assets/images/collections/20260716_181031.jpg";
 import img_39 from "@/assets/images/collections/20260716_182555.jpg";
 import img_40 from "@/assets/images/collections/20260716_182749.jpg";
@@ -63,7 +36,7 @@ import CustomizationWizard from "../components/Customization/CustomizationWizard
 
 // ─── Image Mapping ─────────────────────────────────────────────────────
 // Maps both the legacy filenames (in DB) and the new real-photo filenames
-const imageMap: Record<string, string> = {
+const rawImageMap: Record<string, string> = {
   // Legacy named
   "bridal.jpg": bridalImg,
   "single.jpg": singleImg,
@@ -72,46 +45,26 @@ const imageMap: Record<string, string> = {
   "hero.jpg": heroImg,
   // Real product photos mapped by file basename
   "20251103_180644.jpg": img_1,
-  "20251103_180705(0)(1).jpg": img_2,
   "20251114_171304.jpg": img_3,
   "20251128_092317.jpg": img_4,
-  "20251201_165332.jpg": img_5,
-  "20251219_113819.jpg": img_6,
-  "20260103_112701.jpg": img_7,
-  "20260326_191457.jpg": img_8,
-  "20260327_101000.jpg": img_9,
-  "20260330_093113.jpg": img_10,
-  "20260330_093128.jpg": img_11,
   "20260424_155841.jpg": img_12,
   "20260429_172500.jpg": img_13,
-  "20260429_180635(0)(1).jpg": img_14,
-  "20260503_185611.jpg": img_15,
-  "20260505_171127(2).jpg": img_16,
-  "20260507_170750(0)(1).jpg": img_17,
-  "20260507_170750(0)(2).jpg": img_18,
-  "20260606_164004.jpg": img_19,
-  "20260621_095221(0)(1).jpg": img_20,
-  "20260621_104812.jpg": img_21,
-  "20260703_184254.jpg": img_22,
-  "20260708_184537.jpg": img_23,
-  "20260708_184549.jpg": img_24,
-  "20260710_111755(0).jpg": img_25,
-  "20260714_104550.jpg": img_26,
-  "20260715_155908.jpg": img_27,
-  "20260715_155950.jpg": img_28,
   "20260715_160111.jpg": img_29,
   "20260715_160112.jpg": img_30,
   "20260715_160333.jpg": img_31,
   "20260715_160352.jpg": img_32,
   "20260715_160436.jpg": img_33,
-  "20260715_164938.jpg": img_34,
-  "20260715_181606.jpg": img_35,
-  "20260715_182002.jpg": img_36,
-  "20260716_180715.jpg": img_37,
   "20260716_181031.jpg": img_38,
   "20260716_182555.jpg": img_39,
   "20260716_182749.jpg": img_40,
 };
+
+// Fallback to heroImg if image is missing from filesystem
+const imageMap = new Proxy(rawImageMap, {
+  get: (target, prop: string) => {
+    return target[prop] || heroImg;
+  }
+});
 
 // ─── Tab Definition ────────────────────────────────────────────────────
 type StoreTab = "shop" | "customize";
@@ -213,61 +166,26 @@ export default function Store() {
           </div>
 
           {/* ──────── Premium Section Selector ──────── */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl mx-auto mb-14">
-            {/* Shop Collection Card */}
+          <div className="flex bg-white/60 border border-[color:var(--border)] rounded-full p-1.5 max-w-sm mx-auto mb-14 shadow-sm backdrop-blur-sm">
             <button
               onClick={() => handleTabChange("shop")}
-              className={`store-section-card group text-left cursor-pointer ${
-                activeTab === "shop" ? "store-section-card--active" : ""
+              className={`flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-full text-xs font-semibold tracking-wider transition-all duration-300 border-0 cursor-pointer ${
+                activeTab === "shop"
+                  ? "bg-[color:var(--rose-deep)] text-white shadow-md scale-[1.02]"
+                  : "bg-transparent text-[color:var(--muted-foreground)] hover:bg-white/80 hover:text-[color:var(--foreground)]"
               }`}
             >
-              <div className="flex items-start gap-4">
-                <div
-                  className={`store-section-icon ${activeTab === "shop" ? "bg-[color:var(--rose-deep)] text-white" : "bg-[color:var(--stone)] text-[color:var(--rose-deep)]"}`}
-                >
-                  <ShoppingBag className="h-5 w-5" />
-                </div>
-                <div className="flex-1">
-                  <span className="text-[10px] uppercase tracking-widest text-[color:var(--muted-foreground)] font-semibold">
-                    Option 1
-                  </span>
-                  <h3 className="font-serif text-xl mt-0.5 group-hover:text-[color:var(--rose-deep)] transition-colors">
-                    🌸 Shop Collection
-                  </h3>
-                  <p className="text-[11px] text-[color:var(--muted-foreground)] mt-1.5 leading-relaxed">
-                    Browse our ready-made catalog, filter by style, and add items straight to your
-                    shopping bag.
-                  </p>
-                </div>
-              </div>
+              <ShoppingBag className="h-4 w-4" /> Shop Catalog
             </button>
-
-            {/* Customize Bouquet Card */}
             <button
               onClick={() => handleTabChange("customize")}
-              className={`store-section-card group text-left cursor-pointer ${
-                activeTab === "customize" ? "store-section-card--active" : ""
+              className={`flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-full text-xs font-semibold tracking-wider transition-all duration-300 border-0 cursor-pointer ${
+                activeTab === "customize"
+                  ? "bg-[color:var(--olive)] text-white shadow-md scale-[1.02]"
+                  : "bg-transparent text-[color:var(--muted-foreground)] hover:bg-white/80 hover:text-[color:var(--foreground)]"
               }`}
             >
-              <div className="flex items-start gap-4">
-                <div
-                  className={`store-section-icon ${activeTab === "customize" ? "bg-[color:var(--olive)] text-white" : "bg-[color:var(--stone)] text-[color:var(--olive)]"}`}
-                >
-                  <Sparkles className="h-5 w-5" />
-                </div>
-                <div className="flex-1">
-                  <span className="text-[10px] uppercase tracking-widest text-[color:var(--muted-foreground)] font-semibold">
-                    Option 2
-                  </span>
-                  <h3 className="font-serif text-xl mt-0.5 group-hover:text-[color:var(--olive)] transition-colors">
-                    ✨ Customize Your Bouquet
-                  </h3>
-                  <p className="text-[11px] text-[color:var(--muted-foreground)] mt-1.5 leading-relaxed">
-                    Design a bespoke arrangement step by step — flowers, colors, wrapping, lights,
-                    and more.
-                  </p>
-                </div>
-              </div>
+              <Sparkles className="h-4 w-4" /> Customize
             </button>
           </div>
 

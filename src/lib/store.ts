@@ -9,7 +9,7 @@ const DEFAULT_CATALOG: CatalogItem[] = [
     desc: "Everlasting bridal arrangements, designed around your day.",
     category: "bouquets",
     basePrice: 2999,
-    image: "20260715_155908.jpg",
+    image: "20260715_160111.jpg",
     inStock: true,
     turnaroundDays: 14,
     flowers: ["Roses", "Baby's Breath", "Orchids"],
@@ -23,7 +23,7 @@ const DEFAULT_CATALOG: CatalogItem[] = [
     desc: "Signature bouquets in seasonal palettes.",
     category: "bouquets",
     basePrice: 1499,
-    image: "20260716_180715.jpg",
+    image: "20260715_160112.jpg",
     inStock: true,
     turnaroundDays: 4,
     flowers: ["Roses", "Tulips", "Lavender"],
@@ -51,7 +51,7 @@ const DEFAULT_CATALOG: CatalogItem[] = [
     desc: "Woven baskets brimming with soft blooms.",
     category: "basket",
     basePrice: 1899,
-    image: "20260710_111755(0).jpg",
+    image: "20260715_160352.jpg",
     inStock: true,
     turnaroundDays: 5,
     flowers: ["Lilies", "Sunflowers", "Gerbera Daisies"],
@@ -65,7 +65,7 @@ const DEFAULT_CATALOG: CatalogItem[] = [
     desc: "Sculptural lamps that glow through petals.",
     category: "lamp",
     basePrice: 2199,
-    image: "20260703_184254.jpg",
+    image: "20260715_160436.jpg",
     inStock: true,
     turnaroundDays: 7,
     flowers: ["Lilies", "Sunflowers"],
@@ -79,7 +79,7 @@ const DEFAULT_CATALOG: CatalogItem[] = [
     desc: "Commission a one-of-a-kind piece tailored to the person, the moment, and the palette you love.",
     category: "custom",
     basePrice: 1999,
-    image: "20260429_172500.jpg",
+    image: "20260424_155841.jpg",
     inStock: true,
     turnaroundDays: 10,
     flowers: ["Roses", "Lilies", "Orchids"],
@@ -93,7 +93,7 @@ const DEFAULT_CATALOG: CatalogItem[] = [
     desc: "Bespoke gift boxes with flower arrangements, custom cards, and delicate details.",
     category: "custom",
     basePrice: 2499,
-    image: "20260621_095221(0)(1).jpg",
+    image: "20260429_172500.jpg",
     inStock: true,
     turnaroundDays: 8,
     flowers: ["Roses", "Tulips"],
@@ -107,7 +107,7 @@ const DEFAULT_CATALOG: CatalogItem[] = [
     desc: "Adorable soft plushies lovingly styled alongside your blooms.",
     category: "plushies",
     basePrice: 299,
-    image: "20260505_171127(2).jpg",
+    image: "20251103_180644.jpg",
     inStock: true,
     turnaroundDays: 2,
     flowers: [],
@@ -121,7 +121,7 @@ const DEFAULT_CATALOG: CatalogItem[] = [
     desc: "Warm golden copper string lights to add an ambient glow.",
     category: "accessories",
     basePrice: 100,
-    image: "20260507_170750(0)(1).jpg",
+    image: "20251114_171304.jpg",
     inStock: true,
     turnaroundDays: 1,
     flowers: [],
@@ -135,7 +135,7 @@ const DEFAULT_CATALOG: CatalogItem[] = [
     desc: "Elegant strands of pearls to highlight bouquet wrappers.",
     category: "accessories",
     basePrice: 80,
-    image: "20260330_093113.jpg",
+    image: "20251128_092317.jpg",
     inStock: true,
     turnaroundDays: 1,
     flowers: [],
@@ -194,6 +194,7 @@ const DEFAULT_INQUIRIES: Inquiry[] = [
 ];
 
 export function getDatabase(): LocalDatabase {
+  localStorage.removeItem("amras_db"); // TEMPORARY CLEAR FOR UPDATE
   const localDb = storageService.getDatabase();
   if (!localDb) {
     const initialDb: LocalDatabase = {

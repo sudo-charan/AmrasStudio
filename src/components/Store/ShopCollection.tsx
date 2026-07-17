@@ -19,8 +19,6 @@ export default function ShopCollection({
   // Filter States
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
-  const [selectedFlower, setSelectedFlower] = useState("all");
-  const [selectedColor, setSelectedColor] = useState("all");
   const [priceRange, setPriceRange] = useState("all");
   const [sortBy, setSortBy] = useState("newest");
 
@@ -38,19 +36,7 @@ export default function ShopCollection({
         const descMatch = item.desc.toLowerCase().includes(query);
         if (!titleMatch && !descMatch) return false;
       }
-      // 3. Flower type
-      if (selectedFlower !== "all") {
-        if (!item.flowers || !item.flowers.includes(selectedFlower)) {
-          return false;
-        }
-      }
-      // 4. Color
-      if (selectedColor !== "all") {
-        if (!item.colors || !item.colors.includes(selectedColor)) {
-          return false;
-        }
-      }
-      // 5. Price range
+      // 3. Price range
       if (priceRange !== "all") {
         const price = item.basePrice;
         if (priceRange === "under-500" && price >= 500) return false;
@@ -84,10 +70,6 @@ export default function ShopCollection({
         setSearchQuery={setSearchQuery}
         selectedCategory={selectedCategory}
         setSelectedCategory={setSelectedCategory}
-        selectedFlower={selectedFlower}
-        setSelectedFlower={setSelectedFlower}
-        selectedColor={selectedColor}
-        setSelectedColor={setSelectedColor}
         priceRange={priceRange}
         setPriceRange={setPriceRange}
         sortBy={sortBy}

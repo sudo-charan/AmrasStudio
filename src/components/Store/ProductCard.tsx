@@ -27,7 +27,7 @@ export default function ProductCard({ item, imageMap, heroImg, onAddToCart }: Pr
     <>
       <div className="bg-white border border-[color:var(--border)] rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 group flex flex-col justify-between hover:-translate-y-1">
         <div>
-          <div className="relative aspect-[4/3] overflow-hidden bg-[color:var(--stone)]/30">
+          <div className="relative aspect-[4/5] overflow-hidden bg-[color:var(--stone)]/30">
             <img
               src={imgPath}
               alt={item.title}
@@ -50,25 +50,25 @@ export default function ProductCard({ item, imageMap, heroImg, onAddToCart }: Pr
               </div>
             )}
           </div>
-          <div className="p-6 space-y-2 text-left">
-            <div className="flex justify-between items-baseline gap-2">
-              <h4 className="font-serif text-xl font-medium text-[color:var(--foreground)] truncate">
+          <div className="p-4 space-y-2 text-left">
+            <div className="flex flex-col gap-1">
+              <h4 className="font-serif text-base font-medium text-[color:var(--foreground)] truncate">
                 {item.title}
               </h4>
-              <span className="font-serif font-bold text-sm text-[color:var(--rose-deep)] shrink-0">
+              <span className="font-serif font-bold text-sm text-[color:var(--rose-deep)]">
                 {formatCurrency(item.basePrice)}
               </span>
             </div>
-            <p className="text-xs text-[color:var(--muted-foreground)] leading-relaxed line-clamp-2 min-h-[2.5rem]">
+            <p className="text-[10px] text-[color:var(--muted-foreground)] leading-relaxed line-clamp-2 min-h-[2rem]">
               {item.desc}
             </p>
           </div>
         </div>
 
-        <div className="p-6 pt-0 border-t border-[color:var(--border)] mt-2 space-y-4">
-          <div className="flex items-center justify-between gap-4 pt-4">
-            <span className="text-[10px] uppercase tracking-wider text-[color:var(--muted-foreground)] font-medium">
-              Availability: {item.inStock ? "In Stock" : "Out of Stock"}
+        <div className="p-4 pt-0 border-t border-[color:var(--border)] mt-2 space-y-3">
+          <div className="flex items-center justify-between gap-2 pt-3">
+            <span className="text-[9px] uppercase tracking-wider text-[color:var(--muted-foreground)] font-medium">
+              {item.inStock ? "In Stock" : "Sold Out"}
             </span>
 
             {item.inStock && (
