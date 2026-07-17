@@ -16,6 +16,13 @@ dist-ssr
 .nitro
 *.local
 
+# Environment variables
+.env
+.env.*
+
+# Coverage
+coverage
+
 # Wrangler / Cloudflare
 .wrangler/
 .dev.vars

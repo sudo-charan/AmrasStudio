@@ -1,32 +1,17 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { Link } from "react-router-dom";
 import { useState } from "react";
-import { Flower2, Heart, Award, ArrowUpRight, ArrowLeft, ChevronRight } from "lucide-react";
+import { Flower2, Heart, Award } from "lucide-react";
 
-import aboutImg from "@/assets/about.jpg";
-import bridalImg from "@/assets/collection-bridal.jpg";
-import heroImg from "@/assets/hero.jpg";
-import singleImg from "@/assets/collection-single.jpg";
-import lampImg from "@/assets/collection-lamp.jpg";
+import aboutImg from "@/assets/images/gallery/about.jpg";
+import bridalImg from "@/assets/images/collections/bridal.jpg";
+import heroImg from "@/assets/images/hero/hero.jpg";
+import singleImg from "@/assets/images/collections/single.jpg";
+import lampImg from "@/assets/images/collections/lamp.jpg";
 
-import aboutCss from "../styles/about.css?url";
-import { GlobalNavbar, GlobalFooter } from "./index";
+import GlobalNavbar from "../components/layout/GlobalNavbar";
+import GlobalFooter from "../components/layout/GlobalFooter";
 
-export const Route = createFileRoute("/about")({
-  head: () => ({
-    title: "About Us — Amra's Studio Crafting Story",
-    meta: [
-      {
-        name: "description",
-        content:
-          "Learn the founding journey of Ayesha Amra and the story behind our everlasting pipe cleaner arrangements in Goa.",
-      },
-    ],
-    links: [{ rel: "stylesheet", href: aboutCss }],
-  }),
-  component: AboutPage,
-});
-
-function AboutPage() {
+export default function About() {
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [termsOpen, setTermsOpen] = useState(false);
   const [sliderIndex, setSliderIndex] = useState(0);
@@ -196,7 +181,7 @@ function AboutPage() {
                       <button
                         key={i}
                         onClick={() => setSliderIndex(i)}
-                        className={`h-1.5 rounded-full transition-all duration-300 ${sliderIndex === i ? "w-6 bg-[color:var(--rose-deep)]" : "w-1.5 bg-[color:var(--stone)]"}`}
+                        className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${sliderIndex === i ? "w-6 bg-[color:var(--rose-deep)]" : "w-1.5 bg-[color:var(--stone)]"}`}
                       />
                     ))}
                   </div>
