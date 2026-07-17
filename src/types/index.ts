@@ -7,6 +7,10 @@ export interface CatalogItem {
   image: string;
   inStock: boolean;
   turnaroundDays: number;
+  flowers?: string[];
+  colors?: string[];
+  popularity?: number;
+  created?: string;
 }
 
 export interface Inquiry {
@@ -42,4 +46,9 @@ export interface LocalDatabase {
   catalog: CatalogItem[];
   inquiries: Inquiry[];
   settings: StoreSettings;
+}
+
+export interface CartItem {
+  product: CatalogItem;
+  quantity: number;
 }

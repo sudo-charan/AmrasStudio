@@ -200,3 +200,62 @@
   background-color: rgba(137, 57, 65, 0.1);
   color: var(--rose-deep);
 }
+
+/* ──────────────────────────────────────────────────
+   Premium Store Section Navigation Cards
+────────────────────────────────────────────────── */
+.store-section-card {
+  display: block;
+  width: 100%;
+  background-color: white;
+  border: 1.5px solid var(--border);
+  border-radius: 1rem;
+  padding: 1.5rem;
+  text-align: left;
+  transition: all 300ms cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 1px 4px rgba(94, 102, 35, 0.06);
+  cursor: pointer;
+}
+
+.store-section-card:hover {
+  border-color: var(--rose);
+  box-shadow: 0 6px 24px -8px rgba(137, 57, 65, 0.15);
+  transform: translateY(-2px);
+}
+
+.store-section-card--active {
+  border-color: var(--rose-deep);
+  box-shadow:
+    0 0 0 3px rgba(137, 57, 65, 0.1),
+    0 8px 28px -10px rgba(137, 57, 65, 0.25);
+  background-color: rgba(255, 250, 242, 0.9);
+}
+
+.store-section-icon {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 300ms ease;
+}
+
+/* ──────────────────────────────────────────────────
+   Animate Fade In Utility
+────────────────────────────────────────────────── */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 400ms ease both;
+}
