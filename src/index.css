@@ -1,6 +1,11 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
+@import "./styles/home.css";
+@import "./styles/store.css";
+@import "./styles/about.css";
+@import "./styles/faq.css";
+@import "./styles/admin.css";
 
 @custom-variant dark (&:is(.dark *));
 

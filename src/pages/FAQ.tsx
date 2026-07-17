@@ -1,25 +1,10 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { X, Plus, Minus, MessageCircle, Mail, MapPin, Send } from "lucide-react";
+import { Plus, Minus, MessageCircle, Mail, MapPin } from "lucide-react";
 
 import { useDatabase } from "../lib/store";
-import faqCss from "../styles/faq.css?url";
-import { GlobalNavbar, GlobalFooter } from "./index";
-
-export const Route = createFileRoute("/faq")({
-  head: () => ({
-    title: "FAQ & Contact — Amra's Studio Support",
-    meta: [
-      {
-        name: "description",
-        content:
-          "Got questions? Read our responses regarding customizations, shipping timelines across India, unboxing rules, and contact details.",
-      },
-    ],
-    links: [{ rel: "stylesheet", href: faqCss }],
-  }),
-  component: FAQPage,
-});
+import { cleanPhoneNumber } from "../utils";
+import GlobalNavbar from "../components/layout/GlobalNavbar";
+import GlobalFooter from "../components/layout/GlobalFooter";
 
 const FAQS_COPY = [
   {
@@ -52,7 +37,7 @@ const FAQS_COPY = [
   },
 ];
 
-function FAQPage() {
+export default function FAQ() {
   const { db } = useDatabase();
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
@@ -89,7 +74,7 @@ Hello Ayesha, I would like to enquire about a floral bouquet!
 
 Thank you!`;
 
-    const cleanPhone = db.settings.whatsappNumber.replace(/[^0-9]/g, "");
+    const cleanPhone = cleanPhoneNumber(db.settings.whatsappNumber);
     window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`, "_blank");
     setSent(true);
     setTimeout(() => setSent(false), 5000);
@@ -122,7 +107,7 @@ Thank you!`;
                   <div key={idx} className="faq-accordion-item">
                     <button
                       onClick={() => setOpenIndex(isOpen ? null : idx)}
-                      className="faq-accordion-trigger py-3"
+                      className="faq-accordion-trigger py-3 cursor-pointer"
                     >
                       <span className="font-serif text-lg md:text-xl font-medium text-[color:var(--foreground)]">
                         {item.q}
@@ -221,7 +206,7 @@ Thank you!`;
                     required
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    className="contact-input-field"
+                    className="contact-input-field text-left"
                   />
                 </div>
                 <div className="contact-input-group">
@@ -235,7 +220,7 @@ Thank you!`;
                     required
                     value={form.phone}
                     onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                    className="contact-input-field"
+                    className="contact-input-field text-left"
                   />
                 </div>
                 <div className="contact-input-group">
@@ -248,7 +233,7 @@ Thank you!`;
                     placeholder="Optional"
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
-                    className="contact-input-field"
+                    className="contact-input-field text-left"
                   />
                 </div>
                 <div className="contact-input-group">
@@ -261,7 +246,7 @@ Thank you!`;
                     placeholder="Roses, Lilies, mixed..."
                     value={form.flower}
                     onChange={(e) => setForm({ ...form, flower: e.target.value })}
-                    className="contact-input-field"
+                    className="contact-input-field text-left"
                   />
                 </div>
               </div>
@@ -275,14 +260,17 @@ Thank you!`;
                   placeholder="Describe your request..."
                   value={form.message}
                   onChange={(e) => setForm({ ...form, message: e.target.value })}
-                  className="contact-textarea-field"
+                  className="contact-textarea-field text-left"
                 />
               </div>
               <div className="flex justify-between items-center pt-2">
                 <span className="text-[10px] text-[color:var(--muted-foreground)]">
                   Replies within 24 hours
                 </span>
-                <button type="submit" className="btn-primary py-2 px-6 text-xs">
+                <button
+                  type="submit"
+                  className="btn-primary py-2 px-6 text-xs cursor-pointer border-0"
+                >
                   {sent ? "Opening WhatsApp..." : "Send Message"}
                 </button>
               </div>

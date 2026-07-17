@@ -1,50 +1,6 @@
 import { useState, useEffect } from "react";
-
-export interface CatalogItem {
-  id: string;
-  title: string;
-  desc: string;
-  category: string;
-  basePrice: number;
-  image: string;
-  inStock: boolean;
-  turnaroundDays: number;
-}
-
-export interface Inquiry {
-  id: string;
-  timestamp: string;
-  name: string;
-  phone: string;
-  email: string;
-  silhouette: string;
-  flowers: string[];
-  colorTheme: string;
-  wrapType: string;
-  lights: boolean;
-  pearls: boolean;
-  plushie: boolean;
-  customNote: string;
-  inspirationUrl?: string;
-  message: string;
-  budget?: string;
-  status: "Pending" | "In Progress" | "Shipped" | "Delivered" | "Cancelled";
-}
-
-export interface StoreSettings {
-  whatsappNumber: string;
-  email: string;
-  address: string;
-  targetAudience: string;
-  instagram: string;
-  youtube: string;
-}
-
-export interface LocalDatabase {
-  catalog: CatalogItem[];
-  inquiries: Inquiry[];
-  settings: StoreSettings;
-}
+import { CatalogItem, Inquiry, StoreSettings, LocalDatabase } from "../types";
+import { storageService } from "../services/storage";
 
 const DEFAULT_CATALOG: CatalogItem[] = [
   {
@@ -53,7 +9,7 @@ const DEFAULT_CATALOG: CatalogItem[] = [
     desc: "Everlasting bridal arrangements, designed around your day.",
     category: "bouquets",
     basePrice: 2999,
-    image: "collection-bridal.jpg",
+    image: "bridal.jpg",
     inStock: true,
     turnaroundDays: 14,
   },
@@ -73,7 +29,7 @@ const DEFAULT_CATALOG: CatalogItem[] = [
     desc: "One stem, one story — for quiet gestures.",
     category: "single",
     basePrice: 299,
-    image: "collection-single.jpg",
+    image: "single.jpg",
     inStock: true,
     turnaroundDays: 2,
   },
@@ -83,7 +39,7 @@ const DEFAULT_CATALOG: CatalogItem[] = [
     desc: "Woven baskets brimming with soft blooms.",
     category: "basket",
     basePrice: 1899,
-    image: "collection-basket.jpg",
+    image: "basket.jpg",
     inStock: true,
     turnaroundDays: 5,
   },
@@ -93,7 +49,7 @@ const DEFAULT_CATALOG: CatalogItem[] = [
     desc: "Sculptural lamps that glow through petals.",
     category: "lamp",
     basePrice: 2199,
-    image: "collection-lamp.jpg",
+    image: "lamp.jpg",
     inStock: true,
     turnaroundDays: 7,
   },
@@ -113,7 +69,7 @@ const DEFAULT_CATALOG: CatalogItem[] = [
     desc: "Bespoke gift boxes with flower arrangements, custom cards, and delicate details.",
     category: "custom",
     basePrice: 2499,
-    image: "collection-bridal.jpg",
+    image: "bridal.jpg",
     inStock: true,
     turnaroundDays: 8,
   },
@@ -123,14 +79,14 @@ const DEFAULT_CATALOG: CatalogItem[] = [
     desc: "Adorable soft plushies lovingly styled alongside your blooms.",
     category: "addon",
     basePrice: 299,
-    image: "collection-single.jpg",
+    image: "single.jpg",
     inStock: true,
     turnaroundDays: 2,
   },
 ];
 
 const DEFAULT_SETTINGS: StoreSettings = {
-  whatsappNumber: "+919833772211", // default customizable testing phone number
+  whatsappNumber: "+919833772211",
   email: "amrasstudio.co@gmail.com",
   address: "Margao, Goa, India, 403707",
   targetAudience: "Men & Women",
@@ -177,37 +133,26 @@ const DEFAULT_INQUIRIES: Inquiry[] = [
   },
 ];
 
-const DB_KEY = "amras_studio_db";
-
 export function getDatabase(): LocalDatabase {
-  if (typeof window === "undefined") {
-    return { catalog: DEFAULT_CATALOG, inquiries: DEFAULT_INQUIRIES, settings: DEFAULT_SETTINGS };
-  }
-  const raw = localStorage.getItem(DB_KEY);
-  if (!raw) {
-    const db: LocalDatabase = {
+  const localDb = storageService.getDatabase();
+  if (!localDb) {
+    const initialDb: LocalDatabase = {
       catalog: DEFAULT_CATALOG,
       inquiries: DEFAULT_INQUIRIES,
       settings: DEFAULT_SETTINGS,
     };
-    localStorage.setItem(DB_KEY, JSON.stringify(db));
-    return db;
+    storageService.saveDatabase(initialDb);
+    return initialDb;
   }
-  try {
-    const parsed = JSON.parse(raw);
-    return {
-      catalog: parsed.catalog || DEFAULT_CATALOG,
-      inquiries: parsed.inquiries || DEFAULT_INQUIRIES,
-      settings: { ...DEFAULT_SETTINGS, ...parsed.settings },
-    };
-  } catch (e) {
-    return { catalog: DEFAULT_CATALOG, inquiries: DEFAULT_INQUIRIES, settings: DEFAULT_SETTINGS };
-  }
+  return {
+    catalog: localDb.catalog || DEFAULT_CATALOG,
+    inquiries: localDb.inquiries || DEFAULT_INQUIRIES,
+    settings: { ...DEFAULT_SETTINGS, ...localDb.settings },
+  };
 }
 
 export function saveDatabase(db: LocalDatabase) {
-  if (typeof window === "undefined") return;
-  localStorage.setItem(DB_KEY, JSON.stringify(db));
+  storageService.saveDatabase(db);
   window.dispatchEvent(new Event("amras_db_update"));
 }
 
