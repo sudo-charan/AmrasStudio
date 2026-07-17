@@ -1,0 +1,174 @@
+/* Merchant Admin Dashboard Page-Specific Stylesheet */
+
+/* Stats Grid Card */
+.stat-card {
+  background-color: #fff;
+  border: 1px solid var(--border);
+  padding: 1.5rem;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+  transition: all 300ms ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px -10px rgba(94, 102, 35, 0.15);
+  border-color: var(--olive-soft);
+}
+
+/* Tabs Navigation for Admin */
+.admin-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  transition: all 0.2s ease;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.admin-tab:hover {
+  background-color: var(--stone) / 40;
+  color: var(--foreground);
+}
+
+.admin-tab.active {
+  background-color: #fff;
+  color: var(--olive);
+  border-color: var(--border);
+  box-shadow: 0 4px 12px -4px rgba(94, 102, 35, 0.08);
+}
+
+/* Table layout styling */
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.admin-table th {
+  padding: 1rem 1.25rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+  border-bottom: 2px solid var(--border);
+  background-color: rgba(236, 231, 223, 0.3);
+}
+
+.admin-table td {
+  padding: 1rem 1.25rem;
+  font-size: 0.875rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--foreground);
+}
+
+.admin-table tbody tr {
+  transition: background-color 0.2s ease;
+}
+
+.admin-table tbody tr:hover {
+  background-color: rgba(236, 231, 223, 0.15);
+}
+
+/* Status Badges */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  border-radius: 9999px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.status-pending {
+  background-color: rgba(213, 155, 37, 0.1);
+  color: #c07d1a;
+  border: 1px solid rgba(213, 155, 37, 0.2);
+}
+
+.status-inprogress {
+  background-color: rgba(129, 130, 99, 0.1);
+  color: var(--olive);
+  border: 1px solid rgba(129, 130, 99, 0.2);
+}
+
+.status-shipped {
+  background-color: rgba(65, 120, 184, 0.1);
+  color: #2762a4;
+  border: 1px solid rgba(65, 120, 184, 0.2);
+}
+
+.status-delivered {
+  background-color: rgba(46, 125, 50, 0.1);
+  color: #2e7d32;
+  border: 1px solid rgba(46, 125, 50, 0.2);
+}
+
+.status-cancelled {
+  background-color: rgba(137, 57, 65, 0.1);
+  color: var(--rose-deep);
+  border: 1px solid rgba(137, 57, 65, 0.2);
+}
+
+/* Custom switch toggle (iOS style) */
+.switch-container {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.switch-track {
+  width: 2.5rem;
+  height: 1.25rem;
+  background-color: var(--stone);
+  border-radius: 9999px;
+  position: relative;
+  transition: background-color 0.2s ease;
+}
+
+.switch-track.active {
+  background-color: var(--olive);
+}
+
+.switch-thumb {
+  width: 1rem;
+  height: 1rem;
+  background-color: #fff;
+  border-radius: 50%;
+  position: absolute;
+  top: 0.125rem;
+  left: 0.125rem;
+  transition: transform 0.2s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+.switch-track.active .switch-thumb {
+  transform: translateX(1.25rem);
+}
+
+/* Quick Add Button */
+.btn-action-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 1rem;
+  font-size: 0.8rem;
+  background-color: var(--olive);
+  color: #fff;
+  border-radius: 6px;
+  font-weight: 500;
+  transition: background-color 0.2s;
+}
+
+.btn-action-add:hover {
+  background-color: var(--rose-deep);
+}

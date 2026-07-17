@@ -1,0 +1,202 @@
+/* Store Page-Specific Stylesheet (/store) */
+
+/* Categories Tab Navigation */
+.category-tab {
+  position: relative;
+  font-size: 0.85rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+  padding: 0.5rem 1rem;
+  transition: color 0.3s ease;
+  cursor: pointer;
+}
+
+.category-tab.active {
+  color: var(--rose-deep);
+  font-weight: 500;
+}
+
+.category-tab::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 0;
+  height: 2px;
+  background-color: var(--rose-deep);
+  transform: translateX(-50%);
+  transition: width 0.3s ease;
+}
+
+.category-tab.active::after {
+  width: 80%;
+}
+
+/* Customizer Wizard Drawer Overlay */
+.customizer-drawer {
+  position: fixed;
+  inset-y: 0;
+  right: 0;
+  z-index: 100;
+  width: 100%;
+  max-width: 32rem;
+  background-color: var(--ivory);
+  border-left: 1px solid var(--border);
+  box-shadow: -10px 0 30px rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  transform: translateX(100%);
+  transition: transform 450ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.customizer-drawer.open {
+  transform: translateX(0);
+}
+
+.customizer-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(43, 38, 32, 0.4);
+  backdrop-filter: blur(4px);
+  z-index: 90;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms ease;
+}
+
+.customizer-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Step indicator nodes */
+.step-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--stone);
+  transition: all 0.3s ease;
+}
+
+.step-dot.active {
+  background-color: var(--rose-deep);
+  transform: scale(1.3);
+}
+
+.step-dot.completed {
+  background-color: var(--olive);
+}
+
+/* Customizer Selection Cards */
+.selection-card {
+  border: 1px solid var(--border);
+  background-color: #fff;
+  padding: 1.25rem;
+  cursor: pointer;
+  transition: all 300ms cubic-bezier(0.16, 1, 0.3, 1);
+  border-radius: 8px;
+}
+
+.selection-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--olive-soft);
+  box-shadow: 0 4px 12px rgba(94, 102, 35, 0.05);
+}
+
+.selection-card.selected {
+  border-color: var(--rose-deep);
+  background-color: rgba(221, 186, 174, 0.12);
+  box-shadow: 0 4px 12px rgba(137, 57, 65, 0.08);
+}
+
+/* Customizer Add-on Cards */
+.addon-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid var(--border);
+  background-color: #fff;
+  padding: 1rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.addon-card.selected {
+  border-color: var(--olive);
+  background-color: rgba(129, 130, 99, 0.05);
+}
+
+/* Stamp Grow success animation */
+@keyframes stampGrow {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.stamp-animation {
+  animation: stampGrow 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+/* Image Preview Block */
+.image-preview-box {
+  width: 100%;
+  height: 120px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  position: relative;
+  background-color: #fff;
+}
+
+.image-preview-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.image-preview-box .remove-btn {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  background-color: rgba(0, 0, 0, 0.5);
+  color: white;
+  border-radius: 50%;
+  padding: 4px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.image-preview-box .remove-btn:hover {
+  background-color: rgba(137, 57, 65, 0.8);
+}
+
+/* Stock label tags */
+.badge-stock {
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 600;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+}
+
+.badge-in-stock {
+  background-color: rgba(94, 102, 35, 0.1);
+  color: var(--olive);
+}
+
+.badge-out-of-stock {
+  background-color: rgba(137, 57, 65, 0.1);
+  color: var(--rose-deep);
+}

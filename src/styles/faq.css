@@ -1,0 +1,78 @@
+/* FAQ Page-Specific Stylesheet (/faq) */
+
+/* FAQ Accordion Item styling */
+.faq-accordion-item {
+  border-bottom: 1px solid var(--border);
+  padding: 1.25rem 0;
+  transition: background-color 0.2s;
+}
+
+.faq-accordion-trigger {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: left;
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  color: var(--foreground);
+  transition: color 0.2s;
+}
+
+.faq-accordion-trigger:hover {
+  color: var(--rose-deep);
+}
+
+.faq-accordion-content {
+  overflow: hidden;
+  transition:
+    max-height 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.3s ease;
+  max-height: 0;
+  opacity: 0;
+}
+
+.faq-accordion-content.open {
+  max-height: 200px;
+  opacity: 1;
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+
+/* Contact layout input adjustments */
+.contact-input-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.contact-input-field {
+  width: 100%;
+  background: transparent;
+  border-bottom: 1px solid rgba(94, 102, 35, 0.3);
+  padding: 0.5rem 0;
+  font-size: 0.875rem;
+  outline: none;
+  color: var(--foreground);
+  transition: border-color 0.25s ease;
+}
+
+.contact-input-field:focus {
+  border-color: var(--olive);
+}
+
+.contact-textarea-field {
+  width: 100%;
+  background: transparent;
+  border: 1px solid rgba(94, 102, 35, 0.3);
+  padding: 0.75rem;
+  font-size: 0.875rem;
+  outline: none;
+  border-radius: 6px;
+  color: var(--foreground);
+  transition: border-color 0.25s ease;
+  resize: none;
+}
+
+.contact-textarea-field:focus {
+  border-color: var(--olive);
+}

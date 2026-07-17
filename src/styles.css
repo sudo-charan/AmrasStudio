@@ -1,0 +1,226 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Brand tokens */
+  --color-ivory: var(--ivory);
+  --color-beige: var(--beige);
+  --color-stone: var(--stone);
+  --color-olive: var(--olive);
+  --color-olive-soft: var(--olive-soft);
+  --color-rose: var(--rose);
+  --color-rose-deep: var(--rose-deep);
+  --color-blush: var(--blush);
+  --color-lime-soft: var(--lime-soft);
+
+  --font-serif: "Cormorant Garamond", ui-serif, Georgia, serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+  --radius: 0.375rem;
+
+  /* Brand palette */
+  --ivory: #fffaf2;
+  --beige: #f6ead4;
+  --stone: #ece7df;
+  --olive: #5e6623;
+  --olive-soft: #818263;
+  --rose: #cb7885;
+  --rose-deep: #893941;
+  --blush: #ddbaae;
+  --lime-soft: #d4d994;
+
+  --background: var(--ivory);
+  --foreground: #2b2620;
+  --card: #ffffff;
+  --card-foreground: #2b2620;
+  --popover: #ffffff;
+  --popover-foreground: #2b2620;
+  --primary: var(--rose-deep);
+  --primary-foreground: #ffffff;
+  --secondary: var(--beige);
+  --secondary-foreground: #2b2620;
+  --muted: var(--stone);
+  --muted-foreground: #6b5f52;
+  --accent: var(--olive);
+  --accent-foreground: #ffffff;
+  --destructive: #a83232;
+  --destructive-foreground: #ffffff;
+  --border: rgba(94, 102, 35, 0.14);
+  --input: rgba(94, 102, 35, 0.2);
+  --ring: var(--olive);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+    -webkit-font-smoothing: antialiased;
+    background-image:
+      radial-gradient(rgba(94, 102, 35, 0.035) 1px, transparent 1px),
+      radial-gradient(rgba(137, 57, 65, 0.02) 1px, transparent 1px);
+    background-size:
+      22px 22px,
+      40px 40px;
+    background-position:
+      0 0,
+      11px 11px;
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+  ::selection {
+    background: var(--rose);
+    color: #fff;
+  }
+}
+
+@utility label-eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--olive);
+  font-weight: 500;
+}
+
+@utility btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.85rem;
+  border-radius: 9999px;
+  background: var(--olive-soft);
+  color: #fff;
+  font-size: 0.82rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transition:
+    transform 400ms ease,
+    background 400ms ease,
+    box-shadow 400ms ease;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.02);
+  &:hover {
+    transform: translateY(-2px);
+    background: var(--rose-deep);
+    box-shadow: 0 12px 28px -14px rgba(137, 57, 65, 0.5);
+  }
+}
+
+@utility btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.8rem 1.8rem;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--olive);
+  border: 1px solid var(--olive);
+  font-size: 0.82rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transition: all 400ms ease;
+  &:hover {
+    background: var(--olive);
+    color: #fff;
+    transform: translateY(-2px);
+  }
+}
+
+@utility card-lift {
+  transition:
+    transform 500ms ease,
+    box-shadow 500ms ease;
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 30px 60px -40px rgba(94, 102, 35, 0.35);
+  }
+}
+
+@utility fade-up {
+  animation: fadeUp 900ms ease-out both;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes softFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@utility floaty {
+  animation: softFloat 8s ease-in-out infinite;
+}
+
+@keyframes fadeInPage {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@utility fade-in-page {
+  animation: fadeInPage 500ms cubic-bezier(0.215, 0.61, 0.355, 1) both;
+}
