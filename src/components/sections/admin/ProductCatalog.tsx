@@ -46,7 +46,7 @@ const blankProductForm: CatalogFormState = {
   desc: "",
   category: "bouquets",
   basePrice: "",
-  image: "hero.jpg",
+  image: "",
   inStock: true,
   turnaroundDays: "5",
   flowers: "",
@@ -91,7 +91,7 @@ function buildCatalogItem(form: CatalogFormState, existing?: CatalogItem): Catal
     desc: form.desc.trim(),
     category: form.category,
     basePrice,
-    image: form.image.trim() || "hero.jpg",
+    image: form.image.trim(),
     inStock: form.inStock,
     turnaroundDays: Number.isNaN(turnaroundDays) || turnaroundDays < 1 ? 1 : turnaroundDays,
     flowers: parseList(form.flowers),
@@ -212,7 +212,7 @@ function ProductForm({
               src={previewSrc}
               alt={form.title || "Product preview"}
               onError={(event) => {
-                event.currentTarget.src = resolveCatalogImage("hero.jpg");
+                event.currentTarget.src = resolveCatalogImage("");
               }}
               className="h-full w-full object-cover"
             />
@@ -526,7 +526,7 @@ export default function ProductCatalog({
                       src={imageSrc}
                       alt={item.title}
                       onError={(event) => {
-                        event.currentTarget.src = resolveCatalogImage("hero.jpg");
+                        event.currentTarget.src = resolveCatalogImage("");
                       }}
                       className="h-full min-h-[180px] w-full object-cover"
                     />

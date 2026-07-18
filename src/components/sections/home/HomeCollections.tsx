@@ -3,17 +3,16 @@ import { ArrowUpRight } from "lucide-react";
 import SectionHeading from "../../ui/SectionHeading";
 
 import heroImg from "@/assets/images/hero/hero.jpg";
-import bridalImg from "@/assets/images/collections/bridal.jpg";
-import lampImg from "@/assets/images/collections/lamp.jpg";
+import aboutImg from "@/assets/images/gallery/about.jpg";
 
 const collections = [
   {
     title: "Bridal Bouquets",
     desc: "Everlasting bridal arrangements, designed around your day.",
-    img: bridalImg,
+    img: aboutImg,
   },
   { title: "Handmade Bouquets", desc: "Signature bouquets in seasonal palettes.", img: heroImg },
-  { title: "Floral Lamps", desc: "Sculptural lamps that glow through petals.", img: lampImg },
+  { title: "Floral Lamps", desc: "Sculptural lamps that glow through petals.", img: aboutImg },
 ];
 
 export default function HomeCollections() {

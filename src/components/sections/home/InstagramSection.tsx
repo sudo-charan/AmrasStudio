@@ -4,13 +4,9 @@ import SectionHeading from "../../ui/SectionHeading";
 
 import heroImg from "@/assets/images/hero/hero.jpg";
 import aboutImg from "@/assets/images/gallery/about.jpg";
-import bridalImg from "@/assets/images/collections/bridal.jpg";
-import singleImg from "@/assets/images/collections/single.jpg";
-import basketImg from "@/assets/images/collections/basket.jpg";
-import lampImg from "@/assets/images/collections/lamp.jpg";
 
 export default function InstagramSection() {
-  const tiles = [heroImg, bridalImg, singleImg, basketImg, lampImg, aboutImg];
+  const tiles = [heroImg, aboutImg, heroImg, aboutImg];
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [touchStart, setTouchStart] = useState<number | null>(null);
 

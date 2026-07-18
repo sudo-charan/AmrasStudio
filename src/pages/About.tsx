@@ -3,10 +3,7 @@ import { useState } from "react";
 import { Flower2, Heart, Award } from "lucide-react";
 
 import aboutImg from "@/assets/images/gallery/about.jpg";
-import bridalImg from "@/assets/images/collections/bridal.jpg";
 import heroImg from "@/assets/images/hero/hero.jpg";
-import singleImg from "@/assets/images/collections/single.jpg";
-import lampImg from "@/assets/images/collections/lamp.jpg";
 
 import GlobalNavbar from "../components/layout/GlobalNavbar";
 import GlobalFooter from "../components/layout/GlobalFooter";
@@ -21,15 +18,15 @@ export default function About() {
       ref: "Reference Inspiration Photo",
       recreation: "Amra's Pipe Cleaner Interpretation",
       desc: "Client provided a photo of live red garden roses. We interpreted this with custom crimped burgundy pipe cleaner petals, deep green sepals, and integrated fairy lights.",
-      refImg: bridalImg,
+      refImg: aboutImg,
       recImg: heroImg,
     },
     {
       ref: "Reference Inspiration Photo",
       recreation: "Amra's Pipe Cleaner Interpretation",
       desc: "Client requested a spring tulip arrangement in yellow and pastel pink. Recreated with soft velvet-textured imported wire, matching pink wrapping, and hand-tied silk ribbon.",
-      refImg: singleImg,
-      recImg: lampImg,
+      refImg: heroImg,
+      recImg: aboutImg,
     },
   ];
 
