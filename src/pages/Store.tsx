@@ -2,30 +2,6 @@ import { useState, useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
 import { ShoppingBag, Sparkles, ShoppingCart as CartIcon } from "lucide-react";
 
-// Hero / gallery images
-import heroImg from "@/assets/images/hero/hero.jpg";
-
-// Legacy named images still used in DB entries
-import bridalImg from "@/assets/images/collections/bridal.jpg";
-import singleImg from "@/assets/images/collections/single.jpg";
-import basketImg from "@/assets/images/collections/basket.jpg";
-import lampImg from "@/assets/images/collections/lamp.jpg";
-
-// Real product photography
-import img_1 from "@/assets/images/collections/20251103_180644.jpg";
-import img_3 from "@/assets/images/collections/20251114_171304.jpg";
-import img_4 from "@/assets/images/collections/20251128_092317.jpg";
-import img_12 from "@/assets/images/collections/20260424_155841.jpg";
-import img_13 from "@/assets/images/collections/20260429_172500.jpg";
-import img_29 from "@/assets/images/collections/20260715_160111.jpg";
-import img_30 from "@/assets/images/collections/20260715_160112.jpg";
-import img_31 from "@/assets/images/collections/20260715_160333.jpg";
-import img_32 from "@/assets/images/collections/20260715_160352.jpg";
-import img_33 from "@/assets/images/collections/20260715_160436.jpg";
-import img_38 from "@/assets/images/collections/20260716_181031.jpg";
-import img_39 from "@/assets/images/collections/20260716_182555.jpg";
-import img_40 from "@/assets/images/collections/20260716_182749.jpg";
-
 import { useDatabase } from "../lib/store";
 import { CatalogItem, CartItem, Inquiry } from "../types";
 import GlobalNavbar from "../components/layout/GlobalNavbar";
@@ -33,38 +9,6 @@ import GlobalFooter from "../components/layout/GlobalFooter";
 import ShopCollection from "../components/Store/ShopCollection";
 import ShoppingCart from "../components/Store/ShoppingCart";
 import CustomizationWizard from "../components/Customization/CustomizationWizard";
-
-// ─── Image Mapping ─────────────────────────────────────────────────────
-// Maps both the legacy filenames (in DB) and the new real-photo filenames
-const rawImageMap: Record<string, string> = {
-  // Legacy named
-  "bridal.jpg": bridalImg,
-  "single.jpg": singleImg,
-  "basket.jpg": basketImg,
-  "lamp.jpg": lampImg,
-  "hero.jpg": heroImg,
-  // Real product photos mapped by file basename
-  "20251103_180644.jpg": img_1,
-  "20251114_171304.jpg": img_3,
-  "20251128_092317.jpg": img_4,
-  "20260424_155841.jpg": img_12,
-  "20260429_172500.jpg": img_13,
-  "20260715_160111.jpg": img_29,
-  "20260715_160112.jpg": img_30,
-  "20260715_160333.jpg": img_31,
-  "20260715_160352.jpg": img_32,
-  "20260715_160436.jpg": img_33,
-  "20260716_181031.jpg": img_38,
-  "20260716_182555.jpg": img_39,
-  "20260716_182749.jpg": img_40,
-};
-
-// Fallback to heroImg if image is missing from filesystem
-const imageMap = new Proxy(rawImageMap, {
-  get: (target, prop: string) => {
-    return target[prop] || heroImg;
-  }
-});
 
 // ─── Tab Definition ────────────────────────────────────────────────────
 type StoreTab = "shop" | "customize";
@@ -210,12 +154,7 @@ export default function Store() {
 
           {/* ──────── Active Section Content ──────── */}
           {activeTab === "shop" ? (
-            <ShopCollection
-              db={db}
-              imageMap={imageMap}
-              heroImg={heroImg}
-              onAddToCart={handleAddToCart}
-            />
+            <ShopCollection db={db} onAddToCart={handleAddToCart} />
           ) : (
             <div className="py-4">
               <CustomizationWizard />
@@ -248,8 +187,6 @@ export default function Store() {
         onClearCart={handleClearCart}
         whatsappNumber={db.settings.whatsappNumber}
         onAddInquiry={handleAddInquiry}
-        imageMap={imageMap}
-        heroImg={heroImg}
       />
 
       <GlobalFooter onOpenPrivacy={() => {}} onOpenTerms={() => {}} />

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { X, Trash2, Plus, Minus, Send, ShoppingBag } from "lucide-react";
 import { CartItem, Inquiry } from "../../types";
 import { formatCurrency, cleanPhoneNumber } from "../../utils";
+import { resolveCatalogImage } from "../../lib/catalogImages";
 
 interface ShoppingCartProps {
   cartItems: CartItem[];
@@ -12,8 +13,6 @@ interface ShoppingCartProps {
   onClearCart: () => void;
   whatsappNumber: string;
   onAddInquiry: (inquiry: Inquiry) => void;
-  imageMap?: Record<string, string>;
-  heroImg?: string;
 }
 
 export default function ShoppingCart({
@@ -25,8 +24,6 @@ export default function ShoppingCart({
   onClearCart,
   whatsappNumber,
   onAddInquiry,
-  imageMap = {},
-  heroImg = "",
 }: ShoppingCartProps) {
   const [isCheckingOut, setIsCheckingOut] = useState(false);
 
@@ -165,7 +162,7 @@ Thank you! Please confirm my order.`;
                 >
                   <div className="w-20 h-20 bg-[color:var(--stone)]/30 rounded-lg overflow-hidden shrink-0">
                     <img
-                      src={imageMap[item.product.image] || heroImg}
+                      src={resolveCatalogImage(item.product.image)}
                       alt={item.product.title}
                       className="w-full h-full object-cover"
                     />

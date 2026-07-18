@@ -5,17 +5,10 @@ import ProductGrid from "./ProductGrid";
 
 interface ShopCollectionProps {
   db: LocalDatabase;
-  imageMap: Record<string, string>;
-  heroImg: string;
   onAddToCart: (item: CatalogItem, qty: number) => void;
 }
 
-export default function ShopCollection({
-  db,
-  imageMap,
-  heroImg,
-  onAddToCart,
-}: ShopCollectionProps) {
+export default function ShopCollection({ db, onAddToCart }: ShopCollectionProps) {
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [sortBy, setSortBy] = useState("newest");
 
@@ -31,7 +24,11 @@ export default function ShopCollection({
       if (selectedCategory === "all") return true;
       if (selectedCategory === "bouquets" && item.category !== "bouquets") return false;
       if (selectedCategory === "single" && item.category !== "single") return false;
-      if (selectedCategory === "custom" && !["custom", "lamp", "basket", "plushies", "accessories"].includes(item.category)) return false;
+      if (
+        selectedCategory === "custom" &&
+        !["custom", "lamp", "basket", "plushies", "accessories"].includes(item.category)
+      )
+        return false;
       return true;
     })
     .sort((a, b) => {
@@ -46,10 +43,7 @@ export default function ShopCollection({
     <div className="flex flex-col lg:flex-row gap-10 items-start animate-fade-in py-4">
       {/* Sidebar Filters */}
       <div className="w-full lg:w-48 xl:w-56 shrink-0 lg:sticky lg:top-24 pt-1">
-        <Filters
-          selectedCategory={selectedCategory}
-          setSelectedCategory={setSelectedCategory}
-        />
+        <Filters selectedCategory={selectedCategory} setSelectedCategory={setSelectedCategory} />
       </div>
 
       {/* Main Content */}
@@ -78,12 +72,7 @@ export default function ShopCollection({
         </div>
 
         {/* Product Grid */}
-        <ProductGrid
-          products={filteredProducts}
-          imageMap={imageMap}
-          heroImg={heroImg}
-          onAddToCart={onAddToCart}
-        />
+        <ProductGrid products={filteredProducts} onAddToCart={onAddToCart} />
       </div>
     </div>
   );

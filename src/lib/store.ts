@@ -245,6 +245,12 @@ export function useDatabase() {
     setDb(newDb);
   };
 
+  const deleteCatalogItem = (id: string) => {
+    const newDb = { ...db, catalog: db.catalog.filter((item) => item.id !== id) };
+    saveDatabase(newDb);
+    setDb(newDb);
+  };
+
   const addInquiry = (newInquiry: Inquiry) => {
     const newDb = { ...db, inquiries: [newInquiry, ...db.inquiries] };
     saveDatabase(newDb);
@@ -268,6 +274,7 @@ export function useDatabase() {
     db,
     updateCatalogItem,
     addCatalogItem,
+    deleteCatalogItem,
     addInquiry,
     updateInquiryStatus,
     updateSettings,
