@@ -7,7 +7,11 @@ import {
 } from "react";
 import { ImagePlus, Pencil, Plus, Save, Trash2, X } from "lucide-react";
 import { CatalogItem } from "../../../types";
-import { catalogImageAssets, resolveCatalogImage } from "../../../lib/catalogImages";
+import {
+  catalogImageAssets,
+  defaultCatalogImage,
+  resolveCatalogImage,
+} from "../../../lib/catalogImages";
 import { formatCurrency } from "../../../utils";
 
 interface ProductCatalogProps {
@@ -46,7 +50,7 @@ const blankProductForm: CatalogFormState = {
   desc: "",
   category: "bouquets",
   basePrice: "",
-  image: "hero.jpg",
+  image: defaultCatalogImage,
   inStock: true,
   turnaroundDays: "5",
   flowers: "",
@@ -91,7 +95,7 @@ function buildCatalogItem(form: CatalogFormState, existing?: CatalogItem): Catal
     desc: form.desc.trim(),
     category: form.category,
     basePrice,
-    image: form.image.trim() || "hero.jpg",
+    image: form.image.trim() || defaultCatalogImage,
     inStock: form.inStock,
     turnaroundDays: Number.isNaN(turnaroundDays) || turnaroundDays < 1 ? 1 : turnaroundDays,
     flowers: parseList(form.flowers),
@@ -212,7 +216,7 @@ function ProductForm({
               src={previewSrc}
               alt={form.title || "Product preview"}
               onError={(event) => {
-                event.currentTarget.src = resolveCatalogImage("hero.jpg");
+                event.currentTarget.src = resolveCatalogImage(defaultCatalogImage);
               }}
               className="h-full w-full object-cover"
             />
@@ -526,7 +530,7 @@ export default function ProductCatalog({
                       src={imageSrc}
                       alt={item.title}
                       onError={(event) => {
-                        event.currentTarget.src = resolveCatalogImage("hero.jpg");
+                        event.currentTarget.src = resolveCatalogImage(defaultCatalogImage);
                       }}
                       className="h-full min-h-[180px] w-full object-cover"
                     />

@@ -19,8 +19,9 @@ import img_38 from "@/assets/images/collections/20260716_181031.jpg";
 import img_39 from "@/assets/images/collections/20260716_182555.jpg";
 import img_40 from "@/assets/images/collections/20260716_182749.jpg";
 
+export const defaultCatalogImage = "20260715_160112.jpg";
+
 export const catalogImageAssets = [
-  { value: "hero.jpg", label: "Signature Rose Bouquet" },
   { value: "bridal.jpg", label: "Luxury Bridal Bouquet" },
   { value: "single.jpg", label: "Single Stem" },
   { value: "basket.jpg", label: "Spring Woven Basket" },
@@ -38,6 +39,7 @@ export const catalogImageAssets = [
   { value: "20260716_181031.jpg", label: "Gallery Product Photo 1" },
   { value: "20260716_182555.jpg", label: "Gallery Product Photo 2" },
   { value: "20260716_182749.jpg", label: "Gallery Product Photo 3" },
+  { value: "hero.jpg", label: "Site Hero Image" },
 ];
 
 export const catalogImageMap: Record<string, string> = {
@@ -65,7 +67,10 @@ function isDirectImageSource(image: string) {
   return /^(data:image\/|https?:\/\/|blob:|\/)/i.test(image);
 }
 
-export function resolveCatalogImage(image?: string, fallback = heroImg) {
+export function resolveCatalogImage(
+  image?: string,
+  fallback = catalogImageMap[defaultCatalogImage] || heroImg,
+) {
   const trimmed = image?.trim();
   if (!trimmed) return fallback;
   if (isDirectImageSource(trimmed)) return trimmed;

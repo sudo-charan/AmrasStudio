@@ -145,6 +145,32 @@ const DEFAULT_CATALOG: CatalogItem[] = [
   },
 ];
 
+const DEFAULT_PRODUCT_IMAGE = "20260715_160112.jpg";
+
+const DEFAULT_PRODUCT_IMAGE_BY_ID: Record<string, string> = {
+  "bridal-bouquets": "20260715_160111.jpg",
+  "handmade-bouquets": "20260715_160112.jpg",
+  "single-flowers": "20260715_160333.jpg",
+  "flower-baskets": "20260715_160352.jpg",
+  "floral-lamps": "20260715_160436.jpg",
+  "custom-arrangements": "20260424_155841.jpg",
+  "gift-sets": "20260429_172500.jpg",
+  plushies: "20251103_180644.jpg",
+  "fairy-lights": "20251114_171304.jpg",
+  "pearl-accents": "20251128_092317.jpg",
+};
+
+const DEFAULT_PRODUCT_IMAGE_BY_CATEGORY: Record<string, string> = {
+  bouquets: "20260715_160112.jpg",
+  single: "20260715_160333.jpg",
+  basket: "20260715_160352.jpg",
+  lamp: "20260715_160436.jpg",
+  custom: "20260424_155841.jpg",
+  plushies: "20251103_180644.jpg",
+  accessories: "20251114_171304.jpg",
+  addon: "20251114_171304.jpg",
+};
+
 const DEFAULT_SETTINGS: StoreSettings = {
   whatsappNumber: "+919833772211",
   email: "amrasstudio.co@gmail.com",
@@ -193,23 +219,67 @@ const DEFAULT_INQUIRIES: Inquiry[] = [
   },
 ];
 
+function isCustomImageSource(image: string) {
+  return /^(data:image\/|https?:\/\/|blob:|\/)/i.test(image);
+}
+
+function getDefaultProductImage(item: CatalogItem) {
+  return (
+    DEFAULT_PRODUCT_IMAGE_BY_ID[item.id] ||
+    DEFAULT_PRODUCT_IMAGE_BY_CATEGORY[item.category] ||
+    DEFAULT_PRODUCT_IMAGE
+  );
+}
+
+function normalizeCatalogImages(catalog: CatalogItem[]) {
+  let changed = false;
+
+  const normalized = catalog.map((item) => {
+    const image = item.image?.trim() || "";
+
+    if (isCustomImageSource(image)) {
+      return image === item.image ? item : { ...item, image };
+    }
+
+    if (image && image !== "hero.jpg") {
+      return image === item.image ? item : { ...item, image };
+    }
+
+    changed = true;
+    return {
+      ...item,
+      image: getDefaultProductImage(item),
+    };
+  });
+
+  return { catalog: normalized, changed };
+}
+
 export function getDatabase(): LocalDatabase {
   localStorage.removeItem("amras_db"); // TEMPORARY CLEAR FOR UPDATE
   const localDb = storageService.getDatabase();
   if (!localDb) {
+    const { catalog } = normalizeCatalogImages(DEFAULT_CATALOG);
     const initialDb: LocalDatabase = {
-      catalog: DEFAULT_CATALOG,
+      catalog,
       inquiries: DEFAULT_INQUIRIES,
       settings: DEFAULT_SETTINGS,
     };
     storageService.saveDatabase(initialDb);
     return initialDb;
   }
-  return {
-    catalog: localDb.catalog || DEFAULT_CATALOG,
+  const { catalog, changed } = normalizeCatalogImages(localDb.catalog || DEFAULT_CATALOG);
+  const nextDb = {
+    catalog,
     inquiries: localDb.inquiries || DEFAULT_INQUIRIES,
     settings: { ...DEFAULT_SETTINGS, ...localDb.settings },
   };
+
+  if (changed) {
+    storageService.saveDatabase(nextDb);
+  }
+
+  return nextDb;
 }
 
 export function saveDatabase(db: LocalDatabase) {
