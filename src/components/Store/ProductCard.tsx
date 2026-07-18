@@ -2,18 +2,17 @@ import { useState } from "react";
 import { Plus, Minus, ShoppingBag, Eye, X } from "lucide-react";
 import { CatalogItem } from "../../types";
 import { formatCurrency } from "../../utils";
+import { resolveCatalogImage } from "../../lib/catalogImages";
 
 interface ProductCardProps {
   item: CatalogItem;
-  imageMap: Record<string, string>;
-  heroImg: string;
   onAddToCart: (item: CatalogItem, qty: number) => void;
 }
 
-export default function ProductCard({ item, imageMap, heroImg, onAddToCart }: ProductCardProps) {
+export default function ProductCard({ item, onAddToCart }: ProductCardProps) {
   const [qty, setQty] = useState(1);
   const [quickViewOpen, setQuickViewOpen] = useState(false);
-  const imgPath = imageMap[item.image] || heroImg;
+  const imgPath = resolveCatalogImage(item.image);
 
   const handleIncrement = () => setQty((prev) => prev + 1);
   const handleDecrement = () => setQty((prev) => (prev > 1 ? prev - 1 : 1));

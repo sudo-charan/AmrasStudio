@@ -19,8 +19,14 @@ import StoreSettings from "../components/sections/admin/StoreSettings";
 import InquiryDetailModal from "../components/sections/admin/InquiryDetailModal";
 
 export default function Admin() {
-  const { db, updateCatalogItem, addCatalogItem, updateInquiryStatus, updateSettings } =
-    useDatabase();
+  const {
+    db,
+    updateCatalogItem,
+    addCatalogItem,
+    deleteCatalogItem,
+    updateInquiryStatus,
+    updateSettings,
+  } = useDatabase();
 
   // Authentication State
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -169,6 +175,7 @@ export default function Admin() {
               catalog={db.catalog}
               updateCatalogItem={updateCatalogItem}
               addCatalogItem={addCatalogItem}
+              deleteCatalogItem={deleteCatalogItem}
             />
           )}
 
