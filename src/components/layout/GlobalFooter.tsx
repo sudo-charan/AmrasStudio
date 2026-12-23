@@ -1,3 +1,4 @@
+import { useDatabase } from "../../lib/store";
 import { Link } from "react-router-dom";
 import { Instagram, Youtube, Mail, MapPin, MessageCircle } from "lucide-react";
 
@@ -8,12 +9,10 @@ const NAV = [
   { label: "FAQ", to: "/faq" },
 ];
 
-interface GlobalFooterProps {
-  onOpenPrivacy: () => void;
-  onOpenTerms: () => void;
-}
-
-export default function GlobalFooter({ onOpenPrivacy, onOpenTerms }: GlobalFooterProps) {
+export default function GlobalFooter() {
+  const {
+    db: { settings },
+  } = useDatabase();
   return (
     <footer className="bg-[color:var(--foreground)] text-[color:var(--ivory)] z-10 relative">
       <div className="mx-auto max-w-7xl px-6 md:px-10 py-20">
@@ -29,13 +28,22 @@ export default function GlobalFooter({ onOpenPrivacy, onOpenTerms }: GlobalFoote
             </p>
             <div className="mt-8 flex gap-3">
               {[
-                { i: Instagram, href: "https://instagram.com/amrasstudio.co" },
-                { i: Youtube, href: "https://youtube.com/@amrasstudio" },
-                { i: Mail, href: "mailto:amrasstudio.co@gmail.com" },
+                {
+                  i: Instagram,
+                  label: "Instagram",
+                  href: `https://instagram.com/${encodeURIComponent(settings.instagram.replace(/^@/, ""))}`,
+                },
+                {
+                  i: Youtube,
+                  label: "YouTube",
+                  href: `https://youtube.com/${encodeURIComponent(settings.youtube)}`,
+                },
+                { i: Mail, label: "Email", href: `mailto:${settings.email}` },
               ].map((s, k) => (
                 <a
                   key={k}
                   href={s.href}
+                  aria-label={s.label}
                   target="_blank"
                   rel="noreferrer"
                   className="flex h-10 w-10 items-center justify-center rounded-full border border-[color:var(--ivory)]/20 text-[color:var(--ivory)]/80 hover:bg-[color:var(--rose-deep)] hover:border-[color:var(--rose-deep)] hover:text-white transition-all"
@@ -64,12 +72,10 @@ export default function GlobalFooter({ onOpenPrivacy, onOpenTerms }: GlobalFoote
             <h5 className="label-eyebrow !text-[color:var(--lime-soft)]">Studio</h5>
             <ul className="mt-5 space-y-3 text-sm text-[color:var(--ivory)]/75">
               <li className="flex items-start gap-2">
-                <MapPin className="h-4 w-4 mt-0.5 text-[color:var(--blush)]" /> Margao, Goa, India,
-                403707
+                <MapPin className="h-4 w-4 mt-0.5 text-[color:var(--blush)]" /> {settings.address}
               </li>
               <li className="flex items-start gap-2">
-                <Mail className="h-4 w-4 mt-0.5 text-[color:var(--blush)]" />{" "}
-                amrasstudio.co@gmail.com
+                <Mail className="h-4 w-4 mt-0.5 text-[color:var(--blush)]" /> {settings.email}
               </li>
               <li className="flex items-start gap-2">
                 <MessageCircle className="h-4 w-4 mt-0.5 text-[color:var(--blush)]" /> All Over
@@ -82,27 +88,17 @@ export default function GlobalFooter({ onOpenPrivacy, onOpenTerms }: GlobalFoote
         <div className="mt-16 flex flex-col-reverse md:flex-row md:items-center md:justify-between gap-6 border-t border-[color:var(--ivory)]/10 pt-8">
           <p className="text-xs text-[color:var(--ivory)]/50">
             © {new Date().getFullYear()} Amra's Studio. All rights reserved.{" "}
-            <Link
-              to="/hidden-admin-gateway"
-              className="text-[color:var(--ivory)]/40 hover:text-[color:var(--ivory)] transition-colors font-bold"
-              aria-hidden="true"
-            >
-              ·
-            </Link>
           </p>
-          <div className="flex gap-6 text-xs text-[color:var(--ivory)]/60">
-            <button
-              onClick={onOpenPrivacy}
-              className="hover:text-[color:var(--blush)] cursor-pointer"
-            >
+          <div className="flex flex-wrap gap-4 text-xs text-[color:var(--ivory)]/60">
+            <Link to="/privacy" className="hover:text-[color:var(--blush)]">
               Privacy Policy
-            </button>
-            <button
-              onClick={onOpenTerms}
-              className="hover:text-[color:var(--blush)] cursor-pointer"
-            >
-              Terms & Conditions
-            </button>
+            </Link>
+            <Link to="/terms" className="hover:text-[color:var(--blush)]">
+              Terms &amp; Conditions
+            </Link>
+            <Link to="/track" className="hover:text-[color:var(--blush)]">
+              Track inquiry
+            </Link>
           </div>
         </div>
       </div>

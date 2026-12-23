@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { X, Trash2, Plus, Minus, Send, ShoppingBag } from "lucide-react";
 import { CartItem, Inquiry } from "../../types";
-import { formatCurrency, cleanPhoneNumber } from "../../utils";
+import { formatCurrency } from "../../utils";
+import { useDialog } from "../../utils/useDialog";
+import { contactError, cartSubtotal, normalizeMobile, whatsappLink } from "../../utils/order";
 import { resolveCatalogImage } from "../../lib/catalogImages";
 
 interface ShoppingCartProps {
@@ -12,7 +14,8 @@ interface ShoppingCartProps {
   onRemoveItem: (productId: string) => void;
   onClearCart: () => void;
   whatsappNumber: string;
-  onAddInquiry: (inquiry: Inquiry) => void;
+  onAddInquiry: (inquiry: Inquiry) => Promise<"saved" | "whatsapp-only">;
+  catalogReady: boolean;
 }
 
 export default function ShoppingCart({
@@ -24,7 +27,9 @@ export default function ShoppingCart({
   onClearCart,
   whatsappNumber,
   onAddInquiry,
+  catalogReady,
 }: ShoppingCartProps) {
+  const drawerRef = useDialog(isOpen, onClose);
   const [isCheckingOut, setIsCheckingOut] = useState(false);
 
   // Checkout Form State
@@ -34,11 +39,22 @@ export default function ShoppingCart({
   const [address, setAddress] = useState("");
   const [pincode, setPincode] = useState("");
 
-  const subtotal = cartItems.reduce((acc, item) => acc + item.product.basePrice * item.quantity, 0);
+  const subtotal = cartSubtotal(cartItems);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const submitting = useRef(false);
+  const previousRequest = useRef<{ signature: string; id: string } | null>(null);
+  const [handoff, setHandoff] = useState<{ url: string; saved: boolean; id: string } | null>(null);
+  const formId = "cart-checkout";
 
-  const handleCheckoutSubmit = (e: React.FormEvent) => {
+  const handleCheckoutSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name || !phone || !address || !pincode) return;
+    if (submitting.current || !catalogReady || !cartItems.length) return;
+    const issue = contactError(name, phone, email, address, pincode);
+    setError(issue);
+    if (issue) return;
+    submitting.current = true;
+    setBusy(true);
 
     // Build items string for WhatsApp & database inquiry
     const itemsDescription = cartItems
@@ -57,11 +73,15 @@ export default function ShoppingCart({
 
     // Create inquiry record for Admin dashboard
     const newInquiry: Inquiry = {
-      id: "ord-" + Date.now(),
+      id: crypto.randomUUID(),
       timestamp: new Date().toISOString(),
-      name,
-      phone,
-      email,
+      name: name.trim(),
+      phone: normalizeMobile(phone),
+      email: email.trim(),
+      shippingAddress: address.trim(),
+      pincode: pincode.trim(),
+      estimatedTotal: subtotal,
+      items: cartItems.map((line) => ({ productId: line.product.id, quantity: line.quantity })),
       silhouette: "Store Collection Order",
       flowers: [], // empty for catalog purchases
       colorTheme: "Standard Selection",
@@ -75,12 +95,15 @@ export default function ShoppingCart({
       status: "Pending",
     };
 
-    onAddInquiry(newInquiry);
-
     // Format WhatsApp Message
+    const signature = JSON.stringify({ ...newInquiry, id: "", timestamp: "" });
+    if (previousRequest.current?.signature === signature)
+      newInquiry.id = previousRequest.current.id;
+    else previousRequest.current = { signature, id: newInquiry.id };
     const textMessage = `🌸 *Amra's Studio - Store Catalog Order* 🌸
 ----------------------------------------
-Hello Ayesha, I would like to place an order from your collection!
+Hello, I would like to place an order from your collection!
+*Inquiry reference:* ${newInquiry.id}
 
 *Order Items:*
 ${orderSummaryList}
@@ -96,14 +119,33 @@ ${orderSummaryList}
 ----------------------------------------
 Thank you! Please confirm my order.`;
 
-    const cleanNumber = cleanPhoneNumber(whatsappNumber);
-    window.open(`https://wa.me/${cleanNumber}?text=${encodeURIComponent(textMessage)}`, "_blank");
-
-    // Clean up
+    try {
+      const result = await onAddInquiry(newInquiry);
+      setHandoff({
+        url: whatsappLink(whatsappNumber, textMessage),
+        saved: result === "saved",
+        id: newInquiry.id,
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not save your inquiry. Please retry.");
+    } finally {
+      submitting.current = false;
+      setBusy(false);
+    }
+  };
+  const complete = () => {
     onClearCart();
+    setHandoff(null);
+    previousRequest.current = null;
     setIsCheckingOut(false);
+    setName("");
+    setPhone("");
+    setEmail("");
+    setAddress("");
+    setPincode("");
     onClose();
   };
+  if (!isOpen) return null;
 
   return (
     <>
@@ -117,6 +159,11 @@ Thank you! Please confirm my order.`;
 
       {/* Drawer */}
       <div
+        ref={drawerRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Shopping bag"
+        tabIndex={-1}
         className={`fixed top-0 right-0 h-full w-full sm:max-w-md bg-[color:var(--ivory)] border-l border-[color:var(--border)] z-50 shadow-2xl transition-transform duration-300 flex flex-col justify-between ${
           isOpen ? "translate-x-0" : "translate-x-full"
         }`}
@@ -129,6 +176,7 @@ Thank you! Please confirm my order.`;
           </div>
           <button
             onClick={onClose}
+            aria-label="Close shopping bag"
             className="text-[color:var(--foreground)]/60 hover:text-black cursor-pointer border-0 bg-transparent"
           >
             <X className="h-5 w-5" />
@@ -137,7 +185,29 @@ Thank you! Please confirm my order.`;
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-6 text-left">
-          {cartItems.length === 0 ? (
+          {handoff ? (
+            <div className="space-y-4" role="status">
+              <h4 className="font-serif text-xl">
+                {handoff.saved ? "Inquiry saved" : "WhatsApp request ready"}
+              </h4>
+              <p className="text-sm">
+                {handoff.saved ? `Reference: ${handoff.id}.` : "No online inquiry was saved."} Open
+                WhatsApp and send the prepared message. The studio must confirm availability, final
+                cost and delivery.
+              </p>
+              <a
+                className="btn-primary"
+                href={handoff.url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Continue to WhatsApp
+              </a>
+              <button className="block underline text-xs" onClick={complete}>
+                Done — clear my bag
+              </button>
+            </div>
+          ) : cartItems.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center space-y-4 text-center">
               <div className="p-4 bg-white/60 rounded-full border border-[color:var(--border)]">
                 <ShoppingBag className="h-8 w-8 text-[color:var(--muted-foreground)]" />
@@ -162,6 +232,8 @@ Thank you! Please confirm my order.`;
                 >
                   <div className="w-20 h-20 bg-[color:var(--stone)]/30 rounded-lg overflow-hidden shrink-0">
                     <img
+                      loading="lazy"
+                      decoding="async"
                       src={resolveCatalogImage(item.product.image)}
                       alt={item.product.title}
                       className="w-full h-full object-cover"
@@ -215,7 +287,19 @@ Thank you! Please confirm my order.`;
             </div>
           ) : (
             /* Checkout Form */
-            <form onSubmit={handleCheckoutSubmit} className="space-y-4">
+            <form id={formId} onSubmit={handleCheckoutSubmit} className="space-y-4">
+              <p className="text-xs">
+                Your details are used to coordinate delivery. See our{" "}
+                <a href="/privacy" target="_blank" rel="noopener noreferrer" className="underline">
+                  privacy policy
+                </a>
+                .
+              </p>
+              {error && (
+                <p role="alert" className="text-red-700 text-xs">
+                  {error}
+                </p>
+              )}
               <h4 className="font-serif text-xl text-[color:var(--rose-deep)] font-medium mb-2 border-b border-[color:var(--border)] pb-2">
                 Coordination Details
               </h4>
@@ -292,7 +376,7 @@ Thank you! Please confirm my order.`;
         </div>
 
         {/* Footer */}
-        {cartItems.length > 0 && (
+        {cartItems.length > 0 && !handoff && (
           <div className="p-6 border-t border-[color:var(--border)] bg-white/60 space-y-4">
             <div className="space-y-1.5 text-left">
               <div className="flex justify-between items-baseline text-xs text-[color:var(--muted-foreground)]">
@@ -301,7 +385,7 @@ Thank you! Please confirm my order.`;
               </div>
               <div className="flex justify-between items-baseline border-t border-[color:var(--border)] pt-2.5">
                 <span className="font-serif text-lg font-semibold text-[color:var(--foreground)]">
-                  Total Order Price
+                  Estimated Order Total
                 </span>
                 <span className="font-serif text-xl font-bold text-[color:var(--rose-deep)]">
                   {formatCurrency(subtotal)}
@@ -326,11 +410,12 @@ Thank you! Please confirm my order.`;
                     Back to Bag
                   </button>
                   <button
-                    onClick={handleCheckoutSubmit}
-                    disabled={!name || !phone || !address || !pincode}
+                    type="submit"
+                    form={formId}
+                    disabled={busy || !catalogReady || !name || !phone || !address || !pincode}
                     className="flex-1 btn-primary border-0 cursor-pointer flex items-center justify-center gap-2 py-3 text-xs tracking-wider disabled:opacity-40 disabled:cursor-not-allowed font-semibold"
                   >
-                    <Send className="h-3.5 w-3.5" /> Order via WA
+                    <Send className="h-3.5 w-3.5" /> {busy ? "Saving…" : "Prepare inquiry"}
                   </button>
                 </div>
               )}

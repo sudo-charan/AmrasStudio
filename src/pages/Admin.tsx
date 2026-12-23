@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   LayoutDashboard,
   Database,
@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 
 import { useDatabase } from "../lib/store";
+import { supabase } from "../lib/supabase";
 import { Inquiry } from "../types";
 import LoginPortal from "../components/sections/admin/LoginPortal";
 import DashboardStats from "../components/sections/admin/DashboardStats";
@@ -19,20 +20,47 @@ import StoreSettings from "../components/sections/admin/StoreSettings";
 import InquiryDetailModal from "../components/sections/admin/InquiryDetailModal";
 
 export default function Admin() {
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [authLoading, setAuthLoading] = useState(Boolean(supabase));
+  const [emailInput, setEmailInput] = useState("");
+  const [passwordInput, setPasswordInput] = useState("");
+  const [authError, setAuthError] = useState("");
+  const [signingIn, setSigningIn] = useState(false);
   const {
     db,
+    loading,
+    error,
+    refresh,
     updateCatalogItem,
     addCatalogItem,
     deleteCatalogItem,
     updateInquiryStatus,
     updateSettings,
-  } = useDatabase();
-
-  // Authentication State
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [emailInput, setEmailInput] = useState("");
-  const [passwordInput, setPasswordInput] = useState("");
-  const [authError, setAuthError] = useState("");
+  } = useDatabase(isAuthenticated);
+  useEffect(() => {
+    if (!supabase) return;
+    let active = true;
+    void supabase.auth
+      .getUser()
+      .then(({ data }) => {
+        if (active) {
+          setIsAuthenticated(data.user?.app_metadata.studio_admin === true);
+          setAuthLoading(false);
+        }
+      })
+      .catch(() => {
+        if (active) setAuthLoading(false);
+      });
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!session || session.user.app_metadata.studio_admin !== true) setIsAuthenticated(false);
+    });
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, []);
 
   // Tab State
   const [activeTab, setActiveTab] = useState<"dash" | "catalog" | "inquiries" | "settings">("dash");
@@ -40,27 +68,41 @@ export default function Admin() {
   // Selected Inquiry Detail Modal
   const [selectedInquiry, setSelectedInquiry] = useState<Inquiry | null>(null);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (
-      emailInput.toLowerCase().trim() === "amrasstudio.co@gmail.com" &&
-      passwordInput === "admin123"
-    ) {
+    if (!supabase || signingIn) return;
+    setSigningIn(true);
+    setAuthError("");
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: emailInput.trim(),
+        password: passwordInput,
+      });
+      if (error || data.user?.app_metadata.studio_admin !== true) {
+        if (data.session) await supabase.auth.signOut();
+        throw new Error("Unable to sign in. Check your studio account credentials.");
+      }
       setIsAuthenticated(true);
-      setAuthError("");
-    } else {
-      setAuthError(
-        "Invalid credentials. Enter owner email amrasstudio.co@gmail.com and password admin123",
-      );
+      setPasswordInput("");
+    } catch {
+      setAuthError("Unable to sign in. Check your studio account credentials.");
+    } finally {
+      setSigningIn(false);
     }
   };
-
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    await supabase?.auth.signOut();
     setIsAuthenticated(false);
     setEmailInput("");
     setPasswordInput("");
+    setSelectedInquiry(null);
   };
-
+  if (authLoading)
+    return (
+      <main className="min-h-screen grid place-items-center" role="status">
+        Checking studio session…
+      </main>
+    );
   if (!isAuthenticated) {
     return (
       <LoginPortal
@@ -68,7 +110,12 @@ export default function Admin() {
         setEmailInput={setEmailInput}
         passwordInput={passwordInput}
         setPasswordInput={setPasswordInput}
-        authError={authError}
+        authError={
+          !supabase
+            ? "Owner access is unavailable until the secure backend is configured."
+            : authError
+        }
+        disabled={!supabase || signingIn}
         handleLogin={handleLogin}
       />
     );
@@ -99,7 +146,7 @@ export default function Admin() {
           </div>
         </div>
         <div className="flex items-center gap-4">
-          <span className="text-xs text-[color:var(--muted-foreground)]">Ayesha Amra · Owner</span>
+          <span className="text-xs text-[color:var(--muted-foreground)]">Studio administrator</span>
           <button
             onClick={handleLogout}
             className="text-xs text-red-700 font-semibold flex items-center gap-1 hover:underline cursor-pointer border-0 bg-transparent"
@@ -151,8 +198,7 @@ export default function Admin() {
                 <ShieldCheck className="h-4 w-4" /> Operations Mode
               </p>
               <p className="text-[10px] text-[color:var(--muted-foreground)] leading-relaxed">
-                Changes persist automatically in the local session database and reflect immediately
-                on the storefront view.
+                Changes are stored in the shared studio database and reflected on the storefront.
               </p>
             </div>
           </div>
@@ -160,6 +206,19 @@ export default function Admin() {
 
         {/* Dashboard Main Area */}
         <main className="md:col-span-9 bg-transparent space-y-6">
+          {error && (
+            <div role="alert" className="p-3 border border-red-200 text-red-700 rounded">
+              {error}{" "}
+              <button onClick={() => void refresh()} className="underline">
+                Retry
+              </button>
+            </div>
+          )}
+          {loading && (
+            <p role="status" className="text-sm">
+              Loading studio data…
+            </p>
+          )}
           {activeTab === "dash" && (
             <DashboardStats
               inquiries={db.inquiries}

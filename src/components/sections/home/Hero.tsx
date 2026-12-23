@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useEffect, useRef } from "react";
-import heroImg from "@/assets/images/hero/hero.jpg";
+import heroImg from "@/assets/images/hero/hero.webp";
 
 export default function Hero() {
   const ref = useRef<HTMLDivElement>(null);
@@ -18,6 +18,8 @@ export default function Hero() {
     <section id="top" className="relative min-h-[100svh] w-full overflow-hidden">
       <div ref={ref} className="absolute inset-0 will-change-transform">
         <img
+          fetchPriority="high"
+          decoding="async"
           src={heroImg}
           alt="Handcrafted pipe cleaner rose bouquet"
           className="h-full w-full object-cover"
@@ -40,7 +42,7 @@ export default function Hero() {
             <Link to="/store" className="btn-primary">
               Explore Store
             </Link>
-            <Link to="/store?custom=true" className="btn-secondary">
+            <Link to="/store?tab=customize" className="btn-secondary">
               Bespoke customizer
             </Link>
           </div>

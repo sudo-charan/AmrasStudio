@@ -1,8 +1,15 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { ChevronLeft, ChevronRight, Sparkles, Check } from "lucide-react";
 import { useDatabase } from "../../lib/store";
 import { Inquiry } from "../../types";
-import { generateWhatsAppMessage, cleanPhoneNumber } from "../../utils";
+import { generateWhatsAppMessage } from "../../utils";
+import {
+  contactError,
+  normalizeMobile,
+  getAddonPrices,
+  compressReference,
+  whatsappLink,
+} from "../../utils/order";
 import WizardSteps from "./WizardSteps";
 import ReviewSummary from "./ReviewSummary";
 
@@ -37,7 +44,7 @@ const STEP_LABELS = [
   "Review",
 ];
 
-export default function CustomizationWizard() {
+export default function CustomizationWizard({ catalogReady = true }: { catalogReady?: boolean }) {
   const { db, addInquiry } = useDatabase();
 
   // Wizard step (0-indexed; step 9 = review, step 10 = contact form, step 11 = sent)
@@ -68,34 +75,44 @@ export default function CustomizationWizard() {
   const CONTACT_STEP = 10;
   const SUCCESS_STEP = 11;
 
-  const getBasePrice = () => {
-    const item = db.catalog.find((i) => i.title === silhouette);
-    return item ? item.basePrice : 1499;
-  };
-
-  const calculateTotal = () => {
-    let total = getBasePrice() * quantity;
-    if (hasLights) total += 100 * quantity;
-    if (hasPearls) total += 80 * quantity;
-    if (hasPlushie) total += 299 * quantity;
-    return total;
-  };
-
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const submitting = useRef(false);
+  const previousRequest = useRef<{ signature: string; id: string } | null>(null);
+  const [handoff, setHandoff] = useState<{ url: string; id: string; saved: boolean } | null>(null);
+  const selectedProduct = db.catalog.find((i) => i.id === silhouette && i.inStock);
+  const addonPrices = getAddonPrices(db.catalog);
+  const getBasePrice = () => selectedProduct?.basePrice ?? 0;
+  const calculateTotal = () =>
+    Math.round(
+      (getBasePrice() +
+        (hasLights ? (addonPrices.lights ?? 0) : 0) +
+        (hasPearls ? (addonPrices.pearls ?? 0) : 0) +
+        (hasPlushie ? (addonPrices.plushie ?? 0) : 0)) *
+        quantity *
+        100,
+    ) / 100;
   const handleFlowerToggle = (name: string) => {
     setSelectedFlowers((prev) =>
       prev.includes(name) ? prev.filter((f) => f !== name) : [...prev, name],
     );
   };
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = (event) => setInspirationImage(event.target?.result as string);
-      reader.readAsDataURL(file);
+    if (!file) return;
+    setPhotoBusy(true);
+    setError("");
+    try {
+      setInspirationImage(await compressReference(file));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to load image.");
+      setInspirationImage(null);
+    } finally {
+      setPhotoBusy(false);
     }
   };
-
   const handleNext = () => {
     if (activeStep < SUCCESS_STEP) setActiveStep((s) => s + 1);
   };
@@ -105,22 +122,44 @@ export default function CustomizationWizard() {
   };
 
   const canProceed = () => {
-    if (activeStep === 0 && !silhouette) return false;
+    if ((activeStep === 0 && !selectedProduct) || photoBusy) return false;
     return true;
   };
 
-  const submitOrder = (e: React.FormEvent) => {
+  const submitOrder = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!clientName || !clientPhone || !shippingAddress || !pincode) return;
+    if (submitting.current || !catalogReady) return;
+    const issue = contactError(clientName, clientPhone, clientEmail, shippingAddress, pincode);
+    if (
+      issue ||
+      !selectedProduct ||
+      (hasLights && addonPrices.lights === null) ||
+      (hasPearls && addonPrices.pearls === null) ||
+      (hasPlushie && addonPrices.plushie === null)
+    ) {
+      setError(
+        issue ||
+          "The selected product or add-on is unavailable. Please return to the design steps.",
+      );
+      return;
+    }
+    setError("");
+    submitting.current = true;
+    setBusy(true);
 
     const totalCost = calculateTotal();
     const newInq: Inquiry = {
-      id: "inq-" + Date.now(),
+      id: crypto.randomUUID(),
       timestamp: new Date().toISOString(),
-      name: clientName,
-      phone: clientPhone,
-      email: clientEmail,
-      silhouette: silhouette || "Bespoke Custom Bouquet",
+      name: clientName.trim(),
+      phone: normalizeMobile(clientPhone),
+      email: clientEmail.trim(),
+      productId: selectedProduct.id,
+      silhouette: selectedProduct.title,
+      quantity,
+      shippingAddress: shippingAddress.trim(),
+      pincode: pincode.trim(),
+      estimatedTotal: totalCost,
       flowers: selectedFlowers,
       colorTheme: customColors || "Default Neutral/Beige",
       wrapType,
@@ -134,17 +173,37 @@ export default function CustomizationWizard() {
       status: "Pending",
     };
 
-    addInquiry(newInq);
-
-    const textMessage = generateWhatsAppMessage(newInq, shippingAddress, pincode, totalCost);
-    const cleanPhone = cleanPhoneNumber(db.settings.whatsappNumber);
-    window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(textMessage)}`, "_blank");
-
-    setActiveStep(SUCCESS_STEP);
+    const signature = JSON.stringify({ ...newInq, id: "", timestamp: "" });
+    if (previousRequest.current?.signature === signature) newInq.id = previousRequest.current.id;
+    else previousRequest.current = { signature, id: newInq.id };
+    try {
+      const result = await addInquiry(newInq);
+      setHandoff({
+        url: whatsappLink(
+          db.settings.whatsappNumber,
+          generateWhatsAppMessage(newInq, shippingAddress, pincode, totalCost),
+        ),
+        id: newInq.id,
+        saved: result === "saved",
+      });
+      setActiveStep(SUCCESS_STEP);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to save the request. Retry after refreshing the catalog.",
+      );
+    } finally {
+      submitting.current = false;
+      setBusy(false);
+    }
   };
 
   const resetWizard = () => {
     setActiveStep(0);
+    setHandoff(null);
+    previousRequest.current = null;
+    setError("");
     setSilhouette("");
     setSelectedFlowers([]);
     setQuantity(1);
@@ -164,19 +223,30 @@ export default function CustomizationWizard() {
   };
 
   // ─── Success Screen ───────────────────────────────────────────────
-  if (activeStep === SUCCESS_STEP) {
+  if (activeStep === SUCCESS_STEP && handoff) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] text-center space-y-6 animate-fade-in">
         <div className="w-20 h-20 rounded-full bg-[color:var(--olive)]/10 border-2 border-[color:var(--olive)] flex items-center justify-center stamp-animation">
           <Check className="h-9 w-9 text-[color:var(--olive)]" strokeWidth={2.5} />
         </div>
         <div className="space-y-2 max-w-md">
-          <h3 className="font-serif text-3xl text-[color:var(--rose-deep)]">Inquiry Submitted!</h3>
+          <h3 className="font-serif text-3xl text-[color:var(--rose-deep)]">
+            {handoff.saved ? "Inquiry Saved" : "WhatsApp Request Ready"}
+          </h3>
           <p className="text-sm text-[color:var(--muted-foreground)] leading-relaxed">
-            Your bespoke order has been sent to Amra's Studio via WhatsApp. Ayesha will personally
-            review your specifications and confirm within 24 hours.
+            {handoff.saved
+              ? `Your reference is ${handoff.id}.`
+              : "Your inquiry has not been saved online."}{" "}
+            Continue to WhatsApp and send the prepared message. Your order is not confirmed until
+            the studio responds.
           </p>
         </div>
+        <a href={handoff.url} target="_blank" rel="noopener noreferrer" className="btn-primary">
+          Continue to WhatsApp
+        </a>
+        {inspirationImage && !handoff.saved && (
+          <p className="text-xs">Please attach your reference image manually in WhatsApp.</p>
+        )}
         <button onClick={resetWizard} className="btn-primary border-0 cursor-pointer mt-4">
           Design Another Bouquet
         </button>
@@ -199,6 +269,18 @@ export default function CustomizationWizard() {
         </div>
 
         <form onSubmit={submitOrder} className="space-y-5">
+          <p className="text-xs">
+            Your details are used to coordinate delivery. See our{" "}
+            <a href="/privacy" target="_blank" rel="noopener noreferrer" className="underline">
+              privacy policy
+            </a>
+            .
+          </p>
+          {error && (
+            <p role="alert" className="text-sm text-red-700">
+              {error}
+            </p>
+          )}
           <div className="bg-white border border-[color:var(--border)] rounded-2xl p-6 space-y-4 shadow-sm">
             {[
               {
@@ -274,10 +356,12 @@ export default function CustomizationWizard() {
             </button>
             <button
               type="submit"
-              disabled={!clientName || !clientPhone || !shippingAddress || !pincode}
+              disabled={
+                busy || !catalogReady || !clientName || !clientPhone || !shippingAddress || !pincode
+              }
               className="flex-1 btn-primary border-0 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed py-3 text-xs"
             >
-              Send via WhatsApp 🌸
+              {busy ? "Saving…" : "Prepare inquiry"}
             </button>
           </div>
         </form>
@@ -290,7 +374,8 @@ export default function CustomizationWizard() {
     return (
       <div className="max-w-xl mx-auto animate-fade-in space-y-6">
         <ReviewSummary
-          silhouette={silhouette}
+          silhouette={selectedProduct?.title || "Unavailable"}
+          addonPrices={addonPrices}
           selectedFlowers={selectedFlowers}
           quantity={quantity}
           customColors={customColors}
@@ -356,8 +441,19 @@ export default function CustomizationWizard() {
 
       {/* Step Content */}
       <div className="min-h-[380px]">
+        {error && (
+          <p role="alert" className="text-red-700 text-sm">
+            {error}
+          </p>
+        )}
+        {photoBusy && (
+          <p role="status" className="text-xs">
+            Preparing your reference image…
+          </p>
+        )}
         <WizardSteps
           activeStep={activeStep}
+          addonPrices={addonPrices}
           catalog={db.catalog}
           silhouette={silhouette}
           setSilhouette={setSilhouette}
@@ -397,7 +493,7 @@ export default function CustomizationWizard() {
         )}
 
         <button
-          onClick={activeStep === TOTAL_DESIGN_STEPS - 1 ? handleNext : handleNext}
+          onClick={handleNext}
           disabled={!canProceed()}
           className="flex-1 btn-primary border-0 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed py-3 text-xs flex items-center justify-center gap-2"
         >

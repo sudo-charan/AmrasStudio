@@ -37,3 +37,8 @@ coverage
 *.njsproj
 *.sln
 *.sw?
+
+!.env.example
+supabase/.temp/
+playwright-report/
+test-results/

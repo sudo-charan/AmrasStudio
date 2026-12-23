@@ -25,19 +25,22 @@ export function generateWhatsAppMessage(
 ): string {
   return `🌸 *Amra's Studio - Bespoke Bouquet Request* 🌸
 ----------------------------------------
-Hello Ayesha, I would like to place a custom order!
+Hello, I would like to place a custom order!
 
+*Inquiry reference:* ${inquiry.id}
 *Design Specifications:*
 • Silhouette: ${inquiry.silhouette}
+• Quantity: ${inquiry.quantity || 1}
 • Stems: ${inquiry.flowers.length > 0 ? inquiry.flowers.join(", ") : "Artisan Choice"}
 • Color Palette: ${inquiry.colorTheme}
-• wrapping wrapping: ${inquiry.wrapType}
+• Wrapping: ${inquiry.wrapType}
 • Embellishments:
-  - Fairy Lights: ${inquiry.lights ? "Yes (+₹100)" : "No"}
-  - Pearl Accents: ${inquiry.pearls ? "Yes (+₹80)" : "No"}
-  - Plushie Add-on: ${inquiry.plushie ? "Yes (+₹299)" : "No"}
+  - Fairy Lights: ${inquiry.lights ? "Yes" : "No"}
+  - Pearl Accents: ${inquiry.pearls ? "Yes" : "No"}
+  - Plushie Add-on: ${inquiry.plushie ? "Yes" : "No"}
 • Personalized Note: "${inquiry.customNote || "None"}"
 • Special Requests: ${inquiry.message || "None"}
+${inquiry.inspirationUrl ? "• Reference image selected. Please attach it in WhatsApp if requested." : ""}
 
 *Estimated Price:* ₹${totalCost}
 

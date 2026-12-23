@@ -66,6 +66,28 @@ export default function DashboardStats({
         </div>
       </div>
 
+      <div className="bg-white border border-[color:var(--border)] rounded-xl p-4 space-y-3">
+        <h3 className="font-serif text-xl">Inquiry status breakdown</h3>
+        {(["Pending", "In Progress", "Shipped", "Delivered", "Cancelled"] as const).map(
+          (status) => {
+            const count = inquiries.filter((i) => i.status === status).length;
+            return (
+              <div key={status} className="flex items-center gap-3 text-sm">
+                <span className="w-24 shrink-0">{status}</span>
+                <div className="flex-1 h-2 rounded-full bg-[color:var(--stone)]">
+                  <div
+                    className="h-2 rounded-full bg-[color:var(--olive)]"
+                    style={{
+                      width: `${totalInquiriesCount ? (count / totalInquiriesCount) * 100 : 0}%`,
+                    }}
+                  />
+                </div>
+                <span>{count}</span>
+              </div>
+            );
+          },
+        )}
+      </div>
       {/* Latest Submissions Table */}
       <div className="bg-white border border-[color:var(--border)] rounded-xl overflow-hidden shadow-sm">
         <div className="px-6 py-4 border-b border-[color:var(--border)] bg-[color:var(--stone)]/10 flex justify-between items-center">

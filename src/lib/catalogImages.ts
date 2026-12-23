@@ -1,23 +1,23 @@
-import heroImg from "@/assets/images/hero/hero.jpg";
+import heroImg from "@/assets/images/hero/hero.webp";
 
-import bridalImg from "@/assets/images/collections/bridal.jpg";
-import singleImg from "@/assets/images/collections/single.jpg";
-import basketImg from "@/assets/images/collections/basket.jpg";
-import lampImg from "@/assets/images/collections/lamp.jpg";
+import bridalImg from "@/assets/images/collections/bridal.webp";
+import singleImg from "@/assets/images/collections/single.webp";
+import basketImg from "@/assets/images/collections/basket.webp";
+import lampImg from "@/assets/images/collections/lamp.webp";
 
-import img_1 from "@/assets/images/collections/20251103_180644.jpg";
-import img_3 from "@/assets/images/collections/20251114_171304.jpg";
-import img_4 from "@/assets/images/collections/20251128_092317.jpg";
-import img_12 from "@/assets/images/collections/20260424_155841.jpg";
-import img_13 from "@/assets/images/collections/20260429_172500.jpg";
-import img_29 from "@/assets/images/collections/20260715_160111.jpg";
-import img_30 from "@/assets/images/collections/20260715_160112.jpg";
-import img_31 from "@/assets/images/collections/20260715_160333.jpg";
-import img_32 from "@/assets/images/collections/20260715_160352.jpg";
-import img_33 from "@/assets/images/collections/20260715_160436.jpg";
-import img_38 from "@/assets/images/collections/20260716_181031.jpg";
-import img_39 from "@/assets/images/collections/20260716_182555.jpg";
-import img_40 from "@/assets/images/collections/20260716_182749.jpg";
+import img_1 from "@/assets/images/collections/20251103_180644.webp";
+import img_3 from "@/assets/images/collections/20251114_171304.webp";
+import img_4 from "@/assets/images/collections/20251128_092317.webp";
+import img_12 from "@/assets/images/collections/20260424_155841.webp";
+import img_13 from "@/assets/images/collections/20260429_172500.webp";
+import img_29 from "@/assets/images/collections/20260715_160111.webp";
+import img_30 from "@/assets/images/collections/20260715_160112.webp";
+import img_31 from "@/assets/images/collections/20260715_160333.webp";
+import img_32 from "@/assets/images/collections/20260715_160352.webp";
+import img_33 from "@/assets/images/collections/20260715_160436.webp";
+import img_38 from "@/assets/images/collections/20260716_181031.webp";
+import img_39 from "@/assets/images/collections/20260716_182555.webp";
+import img_40 from "@/assets/images/collections/20260716_182749.webp";
 
 export const defaultCatalogImage = "20260715_160112.jpg";
 

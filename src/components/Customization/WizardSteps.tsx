@@ -3,6 +3,7 @@ import { CatalogItem } from "../../types";
 
 interface WizardStepsProps {
   activeStep: number;
+  addonPrices: { lights: number | null; pearls: number | null; plushie: number | null };
   catalog: CatalogItem[];
   silhouette: string;
   setSilhouette: (s: string) => void;
@@ -31,6 +32,7 @@ interface WizardStepsProps {
 
 export default function WizardSteps({
   activeStep,
+  addonPrices,
   catalog,
   silhouette,
   setSilhouette,
@@ -63,13 +65,15 @@ export default function WizardSteps({
         <h4 className="font-serif text-xl font-semibold">Choose Silhouette</h4>
         <div className="grid grid-cols-1 gap-3 max-h-[50vh] overflow-y-auto pr-2">
           {catalog
-            .filter((c) => c.category !== "addon" && c.category !== "accessories")
+            .filter((c) => c.inStock && !["addon", "accessories", "plushies"].includes(c.category))
             .map((item) => (
-              <div
+              <button
+                type="button"
+                aria-pressed={silhouette === item.id}
                 key={item.id}
-                onClick={() => setSilhouette(item.title)}
+                onClick={() => setSilhouette(item.id)}
                 className={`selection-card flex items-center justify-between p-4 border rounded-xl cursor-pointer transition-all ${
-                  silhouette === item.title
+                  silhouette === item.id
                     ? "border-[color:var(--olive)] bg-[color:var(--olive)]/5 shadow-sm"
                     : "border-[color:var(--border)] bg-white hover:bg-stone-50"
                 }`}
@@ -83,7 +87,7 @@ export default function WizardSteps({
                 <span className="font-serif font-bold text-sm text-[color:var(--rose-deep)] shrink-0">
                   From ₹{item.basePrice}
                 </span>
-              </div>
+              </button>
             ))}
         </div>
       </div>
@@ -104,7 +108,9 @@ export default function WizardSteps({
           {FLOWERS.map((flower) => {
             const selected = selectedFlowers.includes(flower.name);
             return (
-              <div
+              <button
+                type="button"
+                aria-pressed={selected}
                 key={flower.name}
                 onClick={() => onFlowerToggle(flower.name)}
                 className={`selection-card flex items-center gap-3 p-3.5 border rounded-xl cursor-pointer transition-all ${
@@ -128,7 +134,7 @@ export default function WizardSteps({
                     {flower.desc}
                   </p>
                 </div>
-              </div>
+              </button>
             );
           })}
         </div>
@@ -158,7 +164,7 @@ export default function WizardSteps({
               {quantity}
             </span>
             <button
-              onClick={() => setQuantity(quantity + 1)}
+              onClick={() => setQuantity(Math.min(99, quantity + 1))}
               className="w-12 h-12 rounded-full border border-[color:var(--border)] flex items-center justify-center text-[color:var(--muted-foreground)] hover:text-[color:var(--rose-deep)] hover:bg-white shadow-sm transition-colors cursor-pointer bg-transparent"
             >
               <Plus className="h-5 w-5" />
@@ -252,6 +258,7 @@ export default function WizardSteps({
           </p>
           <div className="flex justify-center gap-4">
             <button
+              disabled={addonPrices.lights === null}
               onClick={() => setHasLights(true)}
               className={`flex-1 py-4 border rounded-xl font-serif text-sm cursor-pointer transition-all ${
                 hasLights
@@ -259,7 +266,7 @@ export default function WizardSteps({
                   : "border-[color:var(--border)] bg-white hover:bg-stone-50"
               }`}
             >
-              Yes (+₹100)
+              {addonPrices.lights === null ? "Unavailable" : `Yes (+₹${addonPrices.lights})`}
             </button>
             <button
               onClick={() => setHasLights(false)}
@@ -291,6 +298,7 @@ export default function WizardSteps({
           </p>
           <div className="flex justify-center gap-4">
             <button
+              disabled={addonPrices.pearls === null}
               onClick={() => setHasPearls(true)}
               className={`flex-1 py-4 border rounded-xl font-serif text-sm cursor-pointer transition-all ${
                 hasPearls
@@ -298,7 +306,7 @@ export default function WizardSteps({
                   : "border-[color:var(--border)] bg-white hover:bg-stone-50"
               }`}
             >
-              Yes (+₹80)
+              {addonPrices.pearls === null ? "Unavailable" : `Yes (+₹${addonPrices.pearls})`}
             </button>
             <button
               onClick={() => setHasPearls(false)}
@@ -322,12 +330,24 @@ export default function WizardSteps({
       <div className="space-y-4 text-left animate-fade-in py-2">
         <div>
           <h4 className="font-serif text-xl font-semibold">Personalized Gift Card</h4>
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={hasPlushie}
+              disabled={addonPrices.plushie === null}
+              onChange={(e) => setHasPlushie(e.target.checked)}
+            />{" "}
+            {addonPrices.plushie === null
+              ? "Plushie add-on unavailable"
+              : `Add a plushie (+₹${addonPrices.plushie})`}
+          </label>
           <p className="text-xs text-[color:var(--muted-foreground)] mt-1">
             Write a handwritten message to be nested with your flowers (optional).
           </p>
         </div>
         <textarea
           placeholder="E.g., Happy Birthday Mom! Wishing you a year as bright and beautiful as these forever flowers. Love, Jack..."
+          maxLength={500}
           value={customNote}
           onChange={(e) => setCustomNote(e.target.value)}
           className="w-full bg-white border border-[color:var(--border)] rounded-2xl p-4 text-xs focus:outline-none focus:border-[color:var(--olive)] resize-none"
@@ -351,7 +371,7 @@ export default function WizardSteps({
         <div className="flex flex-col items-center justify-center border-2 border-dashed border-[color:var(--border)] rounded-2xl p-8 bg-white text-center hover:bg-stone-50 transition-colors relative">
           <input
             type="file"
-            accept="image/*"
+            accept="image/jpeg,image/png,image/webp"
             onChange={onFileUpload}
             className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
           />
@@ -359,6 +379,8 @@ export default function WizardSteps({
             <div className="space-y-3">
               <div className="w-32 h-32 mx-auto rounded-lg overflow-hidden border border-[color:var(--border)] bg-[color:var(--stone)]/30">
                 <img
+                  loading="lazy"
+                  decoding="async"
                   src={inspirationImage}
                   alt="Inspiration Preview"
                   className="w-full h-full object-cover"
@@ -389,6 +411,7 @@ export default function WizardSteps({
           </label>
           <textarea
             placeholder="E.g., Please make sure the single flower is taller, or wrap ribbons into butterfly nodes..."
+            maxLength={3000}
             value={customRequest}
             onChange={(e) => setCustomRequest(e.target.value)}
             className="w-full bg-white border border-[color:var(--border)] rounded-xl p-3 text-xs focus:outline-none focus:border-[color:var(--olive)] resize-none"
