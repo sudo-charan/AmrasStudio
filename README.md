@@ -21,7 +21,7 @@ With no backend configuration, the public homepage/catalog can be browsed and re
 
 ## Secure backend setup (dedicated Supabase project)
 
-1. Create a dedicated project; do not reuse another app's database. Apply `supabase/migrations/20261223191128_studio_backend.sql` using Supabase SQL Editor or the CLI. The migration creates seeded catalog/settings, private inquiries, owner-only writes, a catalog image bucket and realtime publication. It stores small, compressed reference photos in private inquiry records (not a public bucket).
+1. Create a dedicated project; do not reuse another app's database. Apply all SQL migrations in `supabase/migrations/` in chronological order using the Supabase CLI. For an existing project, inspect `supabase migration list` before applying any pending migrations; do not replay applied migrations. The migration creates seeded catalog/settings, private inquiries, owner-only writes, a catalog image bucket and realtime publication. It stores small, compressed reference photos in private inquiry records (not a public bucket).
 2. In Authentication, disable public signups unless required; create the studio owner's user through the dashboard. Choose a unique password and never commit it. In SQL Editor, assign administrator authorization using the **actual user UUID** (not a user-editable field):
 
 ```sql
