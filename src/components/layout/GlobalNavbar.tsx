@@ -53,7 +53,7 @@ export default function GlobalNavbar() {
           ))}
         </nav>
         <div className="hidden lg:block">
-          <Link to="/store?custom=true" className="btn-primary py-2 px-6">
+          <Link to="/store?tab=customize" className="btn-primary py-2 px-6">
             Order Now
           </Link>
         </div>
@@ -61,12 +61,17 @@ export default function GlobalNavbar() {
           className="lg:hidden text-[color:var(--foreground)]"
           onClick={() => setOpen((v) => !v)}
           aria-label="Toggle menu"
+          aria-expanded={open}
+          aria-controls="mobile-navigation"
         >
           {open ? <X /> : <Menu />}
         </button>
       </div>
       {open && (
-        <div className="lg:hidden bg-[color:var(--ivory)] border-t border-[color:var(--border)]">
+        <div
+          id="mobile-navigation"
+          className="lg:hidden bg-[color:var(--ivory)] border-t border-[color:var(--border)]"
+        >
           <div className="flex flex-col px-6 py-6 gap-4">
             {NAV.map((n) => (
               <NavLink
@@ -83,7 +88,7 @@ export default function GlobalNavbar() {
               </NavLink>
             ))}
             <Link
-              to="/store?custom=true"
+              to="/store?tab=customize"
               onClick={() => setOpen(false)}
               className="btn-primary mt-2 w-full text-center py-2.5"
             >

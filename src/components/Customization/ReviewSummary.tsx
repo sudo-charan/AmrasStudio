@@ -13,6 +13,7 @@ interface ReviewSummaryProps {
   customRequest: string;
   inspirationImage: string | null;
   basePrice: number;
+  addonPrices: { lights: number | null; pearls: number | null; plushie: number | null };
 }
 
 export default function ReviewSummary({
@@ -28,11 +29,12 @@ export default function ReviewSummary({
   customRequest,
   inspirationImage,
   basePrice,
+  addonPrices,
 }: ReviewSummaryProps) {
   const addons: { label: string; price: number }[] = [];
-  if (hasLights) addons.push({ label: "LED Fairy Lights", price: 100 });
-  if (hasPearls) addons.push({ label: "Pearl Embellishments", price: 80 });
-  if (hasPlushie) addons.push({ label: "Plushie Add-on", price: 299 });
+  if (hasLights) addons.push({ label: "LED Fairy Lights", price: addonPrices.lights ?? 0 });
+  if (hasPearls) addons.push({ label: "Pearl Embellishments", price: addonPrices.pearls ?? 0 });
+  if (hasPlushie) addons.push({ label: "Plushie Add-on", price: addonPrices.plushie ?? 0 });
 
   const addonTotal = addons.reduce((a, b) => a + b.price, 0);
   const total = (basePrice + addonTotal) * quantity;
@@ -63,6 +65,8 @@ export default function ReviewSummary({
       {inspirationImage && (
         <div className="rounded-xl overflow-hidden border border-[color:var(--border)] aspect-[4/2] bg-[color:var(--stone)]/30">
           <img
+            loading="lazy"
+            decoding="async"
             src={inspirationImage}
             alt="Your inspiration reference"
             className="w-full h-full object-cover"
@@ -79,9 +83,9 @@ export default function ReviewSummary({
         <Row label="Quantity" value={`${quantity} unit${quantity > 1 ? "s" : ""}`} />
         <Row label="Color Theme" value={customColors || "Default Neutral / Beige"} />
         <Row label="Wrapping" value={wrapType} />
-        <Row label="Fairy Lights" value={hasLights ? "Yes — LED Warm Lights (+₹100)" : "No"} />
-        <Row label="Pearl Embellishments" value={hasPearls ? "Yes — Faux Pearls (+₹80)" : "No"} />
-        <Row label="Plushie" value={hasPlushie ? "Yes — Soft Plushie (+₹299)" : "No"} />
+        <Row label="Fairy Lights" value={hasLights ? "Yes — LED Warm Lights" : "No"} />
+        <Row label="Pearl Embellishments" value={hasPearls ? "Yes — Faux Pearls" : "No"} />
+        <Row label="Plushie" value={hasPlushie ? "Yes — Soft Plushie" : "No"} />
         {customNote && <Row label="Gift Card Message" value={`"${customNote}"`} />}
         {customRequest && <Row label="Special Instructions" value={customRequest} />}
       </div>

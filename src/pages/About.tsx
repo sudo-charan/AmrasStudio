@@ -2,18 +2,16 @@ import { Link } from "react-router-dom";
 import { useState } from "react";
 import { Flower2, Heart, Award } from "lucide-react";
 
-import aboutImg from "@/assets/images/gallery/about.jpg";
-import bridalImg from "@/assets/images/collections/bridal.jpg";
-import heroImg from "@/assets/images/hero/hero.jpg";
-import singleImg from "@/assets/images/collections/single.jpg";
-import lampImg from "@/assets/images/collections/lamp.jpg";
+import aboutImg from "@/assets/images/gallery/about.webp";
+import bridalImg from "@/assets/images/collections/bridal.webp";
+import heroImg from "@/assets/images/hero/hero.webp";
+import singleImg from "@/assets/images/collections/single.webp";
+import lampImg from "@/assets/images/collections/lamp.webp";
 
 import GlobalNavbar from "../components/layout/GlobalNavbar";
 import GlobalFooter from "../components/layout/GlobalFooter";
 
 export default function About() {
-  const [privacyOpen, setPrivacyOpen] = useState(false);
-  const [termsOpen, setTermsOpen] = useState(false);
   const [sliderIndex, setSliderIndex] = useState(0);
 
   const slides = [
@@ -87,6 +85,8 @@ export default function About() {
 
             <div className="lg:col-span-6 relative">
               <img
+                loading="lazy"
+                decoding="async"
                 src={aboutImg}
                 alt="Crafting wire flowers in Goa studio"
                 className="w-full aspect-[4/5] object-cover rounded-2xl border border-[color:var(--border)] shadow-sm"
@@ -159,13 +159,23 @@ export default function About() {
                 <div className="md:col-span-8 compare-container">
                   <div className="compare-photo-wrapper">
                     <span className="compare-badge reference">{slides[sliderIndex].ref}</span>
-                    <img src={slides[sliderIndex].refImg} alt="Reference photo template" />
+                    <img
+                      loading="lazy"
+                      decoding="async"
+                      src={slides[sliderIndex].refImg}
+                      alt="Reference photo template"
+                    />
                   </div>
                   <div className="compare-photo-wrapper">
                     <span className="compare-badge recreation">
                       {slides[sliderIndex].recreation}
                     </span>
-                    <img src={slides[sliderIndex].recImg} alt="Handcrafted wire creation" />
+                    <img
+                      loading="lazy"
+                      decoding="async"
+                      src={slides[sliderIndex].recImg}
+                      alt="Handcrafted wire creation"
+                    />
                   </div>
                 </div>
                 <div className="md:col-span-4 space-y-4">
@@ -192,10 +202,7 @@ export default function About() {
         </div>
       </main>
 
-      <GlobalFooter
-        onOpenPrivacy={() => setPrivacyOpen(true)}
-        onOpenTerms={() => setTermsOpen(true)}
-      />
+      <GlobalFooter />
     </div>
   );
 }

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Plus, Minus, MessageCircle, Mail, MapPin } from "lucide-react";
 
 import { useDatabase } from "../lib/store";
-import { cleanPhoneNumber } from "../utils";
+import { normalizeMobile, whatsappLink } from "../utils/order";
 import GlobalNavbar from "../components/layout/GlobalNavbar";
 import GlobalFooter from "../components/layout/GlobalFooter";
 
@@ -41,11 +41,9 @@ export default function FAQ() {
   const { db } = useDatabase();
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
-  const [privacyOpen, setPrivacyOpen] = useState(false);
-  const [termsOpen, setTermsOpen] = useState(false);
-
   // Form State
-  const [sent, setSent] = useState(false);
+  const [contactLink, setContactLink] = useState("");
+  const [contactIssue, setContactIssue] = useState("");
   const [form, setForm] = useState({
     name: "",
     phone: "",
@@ -58,7 +56,11 @@ export default function FAQ() {
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.name || !form.phone) return;
+    if (form.name.trim().length < 2 || !/^91[6-9]\d{9}$/.test(normalizeMobile(form.phone))) {
+      setContactIssue("Enter your name and valid Indian mobile number.");
+      return;
+    }
+    setContactIssue("");
 
     const text = `🌸 *Amra's Studio Contact Request* 🌸
 Hello Ayesha, I would like to enquire about a floral bouquet!
@@ -74,10 +76,7 @@ Hello Ayesha, I would like to enquire about a floral bouquet!
 
 Thank you!`;
 
-    const cleanPhone = cleanPhoneNumber(db.settings.whatsappNumber);
-    window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`, "_blank");
-    setSent(true);
-    setTimeout(() => setSent(false), 5000);
+    setContactLink(whatsappLink(db.settings.whatsappNumber, text));
   };
 
   return (
@@ -107,6 +106,7 @@ Thank you!`;
                   <div key={idx} className="faq-accordion-item">
                     <button
                       onClick={() => setOpenIndex(isOpen ? null : idx)}
+                      aria-expanded={isOpen}
                       className="faq-accordion-trigger py-3 cursor-pointer"
                     >
                       <span className="font-serif text-lg md:text-xl font-medium text-[color:var(--foreground)]">
@@ -263,6 +263,24 @@ Thank you!`;
                   className="contact-textarea-field text-left"
                 />
               </div>
+              {contactIssue && (
+                <p role="alert" className="text-red-700 text-sm">
+                  {contactIssue}
+                </p>
+              )}
+              {contactLink && (
+                <p role="status" className="text-sm">
+                  Your message is ready.{" "}
+                  <a
+                    className="underline text-[color:var(--olive)]"
+                    href={contactLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Open WhatsApp and send it.
+                  </a>
+                </p>
+              )}
               <div className="flex justify-between items-center pt-2">
                 <span className="text-[10px] text-[color:var(--muted-foreground)]">
                   Replies within 24 hours
@@ -271,7 +289,7 @@ Thank you!`;
                   type="submit"
                   className="btn-primary py-2 px-6 text-xs cursor-pointer border-0"
                 >
-                  {sent ? "Opening WhatsApp..." : "Send Message"}
+                  Prepare WhatsApp message
                 </button>
               </div>
             </form>
@@ -279,10 +297,7 @@ Thank you!`;
         </div>
       </main>
 
-      <GlobalFooter
-        onOpenPrivacy={() => setPrivacyOpen(true)}
-        onOpenTerms={() => setTermsOpen(true)}
-      />
+      <GlobalFooter />
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Plus, Minus, ShoppingBag, Eye, X } from "lucide-react";
+import { useDialog } from "../../utils/useDialog";
 import { CatalogItem } from "../../types";
 import { formatCurrency } from "../../utils";
 import { resolveCatalogImage } from "../../lib/catalogImages";
@@ -12,12 +13,15 @@ interface ProductCardProps {
 export default function ProductCard({ item, onAddToCart }: ProductCardProps) {
   const [qty, setQty] = useState(1);
   const [quickViewOpen, setQuickViewOpen] = useState(false);
+  const dialogRef = useDialog(quickViewOpen, () => setQuickViewOpen(false));
   const imgPath = resolveCatalogImage(item.image);
 
-  const handleIncrement = () => setQty((prev) => prev + 1);
+  const handleIncrement = () => setQty((prev) => Math.min(99, prev + 1));
   const handleDecrement = () => setQty((prev) => (prev > 1 ? prev - 1 : 1));
 
   const handleAdd = () => {
+    if (!item.inStock) return;
+    setQuickViewOpen(false);
     onAddToCart(item, qty);
     setQty(1);
   };
@@ -28,15 +32,18 @@ export default function ProductCard({ item, onAddToCart }: ProductCardProps) {
         <div>
           <div className="relative aspect-[4/5] overflow-hidden bg-[color:var(--stone)]/30 rounded-xl">
             <img
+              loading="lazy"
+              decoding="async"
               src={imgPath}
               alt={item.title}
               className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
             />
-            <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity">
+            <div className="absolute top-3 right-3 opacity-100 md:opacity-0 md:group-hover:opacity-100 md:focus-within:opacity-100 transition-opacity">
               <button
                 onClick={() => setQuickViewOpen(true)}
                 className="bg-white/95 text-[color:var(--foreground)] p-2 rounded-full shadow hover:bg-[color:var(--rose-deep)] hover:text-white transition-colors cursor-pointer"
                 title="Quick View"
+                aria-label={`View ${item.title}`}
               >
                 <Eye className="h-4 w-4" />
               </button>
@@ -73,6 +80,7 @@ export default function ProductCard({ item, onAddToCart }: ProductCardProps) {
             {item.inStock && (
               <div className="flex items-center border border-[color:var(--border)] rounded-md overflow-hidden bg-[color:var(--ivory)]/50">
                 <button
+                  aria-label="Decrease quantity"
                   onClick={handleDecrement}
                   className="px-1.5 sm:px-2 py-1 text-[color:var(--muted-foreground)] hover:text-[color:var(--rose-deep)] hover:bg-white/80 transition-colors border-0 cursor-pointer bg-transparent"
                 >
@@ -82,6 +90,7 @@ export default function ProductCard({ item, onAddToCart }: ProductCardProps) {
                   {qty}
                 </span>
                 <button
+                  aria-label="Increase quantity"
                   onClick={handleIncrement}
                   className="px-1.5 sm:px-2 py-1 text-[color:var(--muted-foreground)] hover:text-[color:var(--rose-deep)] hover:bg-white/80 transition-colors border-0 cursor-pointer bg-transparent"
                 >
@@ -104,9 +113,17 @@ export default function ProductCard({ item, onAddToCart }: ProductCardProps) {
 
       {/* Quick View Modal */}
       {quickViewOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-fade-in">
+        <div
+          ref={dialogRef}
+          tabIndex={-1}
+          role="dialog"
+          aria-modal="true"
+          aria-label={item.title}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-fade-in"
+        >
           <div className="bg-[color:var(--ivory)] border border-[color:var(--border)] rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl relative flex flex-col md:flex-row max-h-[90vh] md:max-h-none">
             <button
+              aria-label="Close product details"
               onClick={() => setQuickViewOpen(false)}
               className="absolute top-4 right-4 z-10 text-[color:var(--foreground)]/60 hover:text-black cursor-pointer border-0 bg-transparent"
             >
@@ -114,7 +131,13 @@ export default function ProductCard({ item, onAddToCart }: ProductCardProps) {
             </button>
 
             <div className="w-full md:w-1/2 aspect-[4/3] md:aspect-square bg-white relative">
-              <img src={imgPath} alt={item.title} className="w-full h-full object-cover" />
+              <img
+                loading="lazy"
+                decoding="async"
+                src={imgPath}
+                alt={item.title}
+                className="w-full h-full object-cover"
+              />
               {!item.inStock && (
                 <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
                   <span className="text-xs uppercase tracking-widest text-white bg-red-800 px-3 py-1 font-semibold rounded">
@@ -169,6 +192,7 @@ export default function ProductCard({ item, onAddToCart }: ProductCardProps) {
                     </span>
                     <div className="flex items-center border border-[color:var(--border)] rounded-lg overflow-hidden bg-white">
                       <button
+                        aria-label="Decrease quantity"
                         onClick={handleDecrement}
                         className="px-3 py-1.5 text-[color:var(--muted-foreground)] hover:text-[color:var(--rose-deep)] hover:bg-stone-100 transition-colors border-0 cursor-pointer bg-transparent"
                       >
@@ -178,6 +202,7 @@ export default function ProductCard({ item, onAddToCart }: ProductCardProps) {
                         {qty}
                       </span>
                       <button
+                        aria-label="Increase quantity"
                         onClick={handleIncrement}
                         className="px-3 py-1.5 text-[color:var(--muted-foreground)] hover:text-[color:var(--rose-deep)] hover:bg-stone-100 transition-colors border-0 cursor-pointer bg-transparent"
                       >

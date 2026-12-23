@@ -1,10 +1,11 @@
 import { X, Phone, Mail, MapPin } from "lucide-react";
+import { useDialog } from "../../../utils/useDialog";
 import { Inquiry } from "../../../types";
 
 interface InquiryDetailModalProps {
   inquiry: Inquiry;
   onClose: () => void;
-  updateInquiryStatus: (id: string, status: Inquiry["status"]) => void;
+  updateInquiryStatus: (id: string, status: Inquiry["status"]) => Promise<void>;
 }
 
 export default function InquiryDetailModal({
@@ -12,8 +13,16 @@ export default function InquiryDetailModal({
   onClose,
   updateInquiryStatus,
 }: InquiryDetailModalProps) {
+  const dialog = useDialog(true, onClose);
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-black/55 backdrop-blur-sm">
+    <div
+      ref={dialog}
+      tabIndex={-1}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Inquiry details"
+      className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-black/55 backdrop-blur-sm"
+    >
       <div className="bg-white border border-[color:var(--border)] rounded-2xl w-full max-w-2xl max-h-[85vh] overflow-y-auto flex flex-col shadow-2xl">
         <div className="px-6 py-4 border-b border-[color:var(--border)] flex justify-between items-center bg-[color:var(--stone)]/10 text-left">
           <div>
@@ -24,6 +33,7 @@ export default function InquiryDetailModal({
           </div>
           <button
             onClick={onClose}
+            aria-label="Close inquiry details"
             className="text-[color:var(--foreground)]/60 hover:text-black cursor-pointer border-0 bg-transparent"
           >
             <X className="h-5 w-5" />
@@ -46,10 +56,10 @@ export default function InquiryDetailModal({
               <span className="label-eyebrow text-[9px]">Shipping Address</span>
               <div className="text-xs leading-relaxed flex items-start gap-1">
                 <MapPin className="h-4 w-4 shrink-0 mt-0.5 text-[color:var(--rose-deep)]" />
-                <span>{inquiry.message || "N/A"}</span>
+                <span>{inquiry.shippingAddress || "N/A"}</span>
               </div>
               <div className="font-mono text-xs font-semibold pl-5 text-[color:var(--rose-deep)]">
-                Pincode Check: Goa delivery capabilities
+                PIN code: {inquiry.pincode || "N/A"}
               </div>
             </div>
           </div>
@@ -73,7 +83,7 @@ export default function InquiryDetailModal({
               </div>
               <div className="bg-[color:var(--ivory)] p-3 border border-[color:var(--border)] rounded">
                 <span className="text-[10px] text-[color:var(--muted-foreground)] uppercase">
-                  Wrapping wrapping choice
+                  Wrapping choice
                 </span>
                 <p className="text-xs font-semibold">{inquiry.wrapType}</p>
               </div>
@@ -93,7 +103,7 @@ export default function InquiryDetailModal({
                 <span
                   className={`text-xs font-bold ${inquiry.lights ? "text-[color:var(--olive)]" : "text-gray-400"}`}
                 >
-                  {inquiry.lights ? "Yes (+₹100)" : "No"}
+                  {inquiry.lights ? "Yes" : "No"}
                 </span>
               </div>
               <div className="border border-[color:var(--border)] p-2 rounded text-center">
@@ -103,7 +113,7 @@ export default function InquiryDetailModal({
                 <span
                   className={`text-xs font-bold ${inquiry.pearls ? "text-[color:var(--olive)]" : "text-gray-400"}`}
                 >
-                  {inquiry.pearls ? "Yes (+₹80)" : "No"}
+                  {inquiry.pearls ? "Yes" : "No"}
                 </span>
               </div>
               <div className="border border-[color:var(--border)] p-2 rounded text-center">
@@ -113,12 +123,34 @@ export default function InquiryDetailModal({
                 <span
                   className={`text-xs font-bold ${inquiry.plushie ? "text-[color:var(--olive)]" : "text-gray-400"}`}
                 >
-                  {inquiry.plushie ? "Yes (+₹299)" : "No"}
+                  {inquiry.plushie ? "Yes" : "No"}
                 </span>
               </div>
             </div>
           </div>
 
+          {(inquiry.shippingAddress || inquiry.quantity || inquiry.items) && (
+            <div className="space-y-2 border-t border-[color:var(--border)] pt-4 text-xs">
+              <p>
+                <strong>Reference:</strong> {inquiry.id}
+              </p>
+              {inquiry.quantity && (
+                <p>
+                  <strong>Quantity:</strong> {inquiry.quantity}
+                </p>
+              )}
+              {inquiry.shippingAddress && (
+                <p>
+                  <strong>Delivery address:</strong> {inquiry.shippingAddress}, {inquiry.pincode}
+                </p>
+              )}
+              {inquiry.items?.map((line) => (
+                <p key={line.productId}>
+                  {line.quantity} × {line.productId}
+                </p>
+              ))}
+            </div>
+          )}
           {inquiry.customNote && (
             <div className="border-t border-[color:var(--border)] pt-4">
               <span className="label-eyebrow text-[9px]">Handwritten Personalized Card</span>
@@ -135,6 +167,8 @@ export default function InquiryDetailModal({
               </span>
               <div className="mt-2 border border-[color:var(--border)] rounded-lg overflow-hidden max-w-xs bg-[color:var(--stone)]/30">
                 <img
+                  loading="lazy"
+                  decoding="async"
                   src={inquiry.inspirationUrl}
                   alt="Inspiration reference"
                   className="w-full max-h-[220px] object-contain"
@@ -150,7 +184,9 @@ export default function InquiryDetailModal({
             <select
               value={inquiry.status}
               onChange={(e) => {
-                updateInquiryStatus(inquiry.id, e.target.value as Inquiry["status"]);
+                void updateInquiryStatus(inquiry.id, e.target.value as Inquiry["status"]).catch(
+                  () => {},
+                );
               }}
               className={`text-xs font-semibold border rounded-full px-3 py-1 focus:outline-none status-${inquiry.status.toLowerCase().replace(" ", "")}`}
             >

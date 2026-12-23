@@ -10,6 +10,8 @@ interface ShopCollectionProps {
 
 export default function ShopCollection({ db, onAddToCart }: ShopCollectionProps) {
   const [selectedCategory, setSelectedCategory] = useState("all");
+  const [query, setQuery] = useState("");
+  const [onlyAvailable, setOnlyAvailable] = useState(false);
   const [sortBy, setSortBy] = useState("newest");
 
   const SORTS = [
@@ -20,17 +22,14 @@ export default function ShopCollection({ db, onAddToCart }: ShopCollectionProps)
 
   // Filtering Logic
   const filteredProducts = db.catalog
-    .filter((item) => {
-      if (selectedCategory === "all") return true;
-      if (selectedCategory === "bouquets" && item.category !== "bouquets") return false;
-      if (selectedCategory === "single" && item.category !== "single") return false;
-      if (
-        selectedCategory === "custom" &&
-        !["custom", "lamp", "basket", "plushies", "accessories"].includes(item.category)
-      )
-        return false;
-      return true;
-    })
+    .filter(
+      (item) =>
+        (selectedCategory === "all" || item.category === selectedCategory) &&
+        (!onlyAvailable || item.inStock) &&
+        `${item.title} ${item.desc} ${item.flowers?.join(" ") || ""} ${item.colors?.join(" ") || ""}`
+          .toLowerCase()
+          .includes(query.trim().toLowerCase()),
+    )
     .sort((a, b) => {
       if (sortBy === "price-asc") return a.basePrice - b.basePrice;
       if (sortBy === "price-desc") return b.basePrice - a.basePrice;
@@ -48,6 +47,26 @@ export default function ShopCollection({ db, onAddToCart }: ShopCollectionProps)
 
       {/* Main Content */}
       <div className="flex-1 w-full">
+        <div className="flex flex-wrap gap-3 mb-4 items-center">
+          <label className="flex-1 min-w-40">
+            <span className="sr-only">Search collection</span>
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search flowers, colors, bouquets…"
+              className="w-full px-3 py-2 rounded-xl border border-[color:var(--border)] bg-white text-sm"
+            />
+          </label>
+          <label className="text-sm flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={onlyAvailable}
+              onChange={(e) => setOnlyAvailable(e.target.checked)}
+            />{" "}
+            In stock only
+          </label>
+        </div>
         {/* Top Header Row */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-8 pb-3 border-b border-[color:var(--border)]/50 gap-4">
           <span className="italic text-[color:var(--muted-foreground)] font-serif text-[15px]">
@@ -58,6 +77,7 @@ export default function ShopCollection({ db, onAddToCart }: ShopCollectionProps)
               SORT BY:
             </span>
             <select
+              aria-label="Sort catalog"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
               className="bg-transparent border-none text-[10px] uppercase tracking-wider font-semibold text-[color:var(--foreground)] focus:outline-none cursor-pointer hover:text-[color:var(--rose-deep)] transition-colors p-0"

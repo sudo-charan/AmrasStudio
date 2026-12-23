@@ -1,108 +1,47 @@
-# Amra's Studio — Everlasting Handcrafted Floral Storefront
+# Amra's Studio
 
-An elegant, premium Single Page Application (SPA) designed for **Amra's Studio** in Margao, Goa. This application features a bespoke interactive bouquet builder, a digital product showcase catalog, and an automated merchant coordination panel linking customer specifications directly to the studio's WhatsApp.
+A React + TypeScript + Vite storefront for handcrafted everlasting flowers in Margao, Goa. It includes a catalog, cart, existing guided customization wizard, WhatsApp inquiry coordination and an owner dashboard.
 
----
+## Development
 
-## 🌸 Project Overview
+Use Node.js 24 LTS (Node 22.12+ also supported).
 
-Amra's Studio specializes in slow-crafted, everlasting floral arrangements hand-twined from premium imported wire and pipe cleaners. This project provides a matching premium client storefront experience.
-
----
-
-## ✨ Features
-
-1. **Digital Catalog Showcase**: Filterable showcase of bridal bouquets, custom flower baskets, single stems, and glowing ambient floral lamps.
-2. **Bespoke Bouquet Builder**: Interactive 9-step drawer customizer prompting users to configure bouquet categories, specific flowers, ribbon wrappers, LED fairy light overlays, handwritten card notes, and reference templates.
-3. **Automated WhatsApp Redirection**: Compiles client choices and delivery information into a beautifully formatted markdown message and launches WhatsApp for direct merchant confirmation.
-4. **Merchant Control Gateway**: Secure, locally persistent owner portal (`/hidden-admin-gateway`) providing inventory management, stock status toggles, incoming client order logs, and a CSV file backup generator.
-5. **Swipeable Gallery Lightbox**: Smooth, swipeable fullscreen lightbox carousel on the studio feed to browse reference designs.
-6. **Isolated Page Stylesheets**: Strict styling separation where page css assets are compiled cleanly under a unified global bundle.
-
----
-
-## 🛠️ Technology Stack
-
-- **Core**: React 19 (TypeScript), Vite 8, React Router DOM 7
-- **Icons & Assets**: Lucide React
-- **Styling**: Vanilla CSS with Tailwind CSS v4 directives
-- **State & Persistence**: React Hooks + LocalStorage syncing logs database
-- **Performance**: React.lazy() & Suspense route code splitting
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-Ensure you have [Node.js](https://nodejs.org/) installed (v18+ recommended) or [Bun](https://bun.sh/).
-
-### Installation
-
-1. Clone the repository and navigate into it:
-   ```bash
-   cd AmrasStudio
-   ```
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-
-### Development Server
-
-Run the development server locally:
-
-```bash
-npm run dev
-```
-
-Open `http://localhost:5173` in your browser.
-
-### Build Compilation
-
-Compile the client bundle for production:
-
-```bash
+```sh
+npm ci
+npm run dev       # http://localhost:3000
+npm run typecheck
+npm run lint
+npm test
 npm run build
+# After installing Chromium with: npx playwright install chromium
+npm run test:e2e
 ```
 
-Vite compiles a highly optimized Single Page Application into the `dist/` directory in under 400ms.
+With no backend configuration, the public homepage/catalog can be browsed and requests can be prepared for WhatsApp. There is **no fake admin login**, no customer data stored in browser storage, and no claim that an inquiry was saved online. The owner portal is disabled. The previous browser-only database is deliberately not imported or deleted; export any legitimate legacy records from the owner's original browser before switching, then clear legacy `amras_studio_db` and `amras_db` storage after verifying the export. Never migrate example customers or exposed credentials.
 
----
+## Secure backend setup (dedicated Supabase project)
 
-## 📂 Folder Structure
+1. Create a dedicated project; do not reuse another app's database. Apply `supabase/migrations/20261223191128_studio_backend.sql` using Supabase SQL Editor or the CLI. The migration creates seeded catalog/settings, private inquiries, owner-only writes, a catalog image bucket and realtime publication. It stores small, compressed reference photos in private inquiry records (not a public bucket).
+2. In Authentication, disable public signups unless required; create the studio owner's user through the dashboard. Choose a unique password and never commit it. In SQL Editor, assign administrator authorization using the **actual user UUID** (not a user-editable field):
 
-```
-src/
-├── assets/
-│   └── images/         # Organized image assets
-│       ├── hero/
-│       ├── collections/
-│       └── gallery/
-├── components/
-│   ├── layout/         # Header Navbar and Footer structures
-│   ├── sections/       # Decoupled component scopes for Home, Store, and Admin
-│   └── ui/             # Reusable atomic UI parts
-├── lib/                # Database and localStorage controller hooks
-├── pages/              # Lazy-loaded page components (Home, Store, About, FAQ, Admin)
-├── styles/             # Modular CSS sheets
-├── App.tsx             # Route paths mapping
-├── main.tsx            # Bootstrap entry point
-└── index.css           # Global layout directives and CSS imports
+```sql
+update auth.users
+set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"studio_admin":true}'::jsonb
+where id = '<OWNER_USER_UUID>'::uuid;
 ```
 
----
+3. Rotate the previous demo credential if reused anywhere. Sign in at `/admin` with the newly created owner account. The legacy URL redirects to `/admin` and is not a bypass. To revoke an owner, remove the app metadata flag, revoke that user's sessions, and allow existing access tokens to expire.
+4. Copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` (the HTTPS project URL), `VITE_SUPABASE_PUBLISHABLE_KEY` (the `sb_publishable_…` key), `VITE_SITE_URL` (HTTPS production domain if known). Never expose service role or secret keys. Configure the same public variables in Vercel and redeploy.
+5. Validate in a dedicated staging project: anonymous catalog reads; no anonymous inquiry SELECT/UPDATE/DELETE; owner-only catalog/settings writes; secure image upload; order validation and status updates; second-browser sync; WhatsApp continuation. Verify the studio's actual phone/address, terms, delivery times and testimonials before going live. Enable production Auth protections and add CAPTCHA/IP-level anti-abuse at a server/edge boundary before advertising the guest submission endpoint. The included database rate limit (3 requests per normalized phone in ten minutes) is only one layer, and cannot prevent spam across invented phone numbers.
 
-## 🔑 Administrative Backdoor
+## Ordering workflow
 
-Admin operations can be accessed via the backdoor copyright separator dot (`·`) at the bottom of the footer, or by navigating directly to:
+Guest requests are saved as **Pending**, not paid/confirmed. The server validates availability, quantities and price estimates. The customer receives an unguessable UUID reference, then explicitly continues to WhatsApp and sends the prepared message. `/track` accepts that private bearer reference and exposes only the status (no customer details). The owner confirms payment, final shipping price and fulfillment separately. No payments are integrated. Keep inquiry references private.
 
-- **Path**: `/hidden-admin-gateway`
-- **Email**: `amrasstudio.co@gmail.com`
-- **Password**: `admin123`
+## Verification and deployment
 
----
+CI runs TypeScript, lint, unit tests, a PostgreSQL WASM database-policy regression suite, a production build, desktop/mobile browser tests, and dependency audit. The SQL test exercises the real migration using mocked managed Auth/Storage infrastructure: it is not a substitute for hosted Supabase integration tests. The default Vercel configuration supports SPA URLs, security headers, and hashed asset caching. The build generates a sitemap when the canonical site URL is configured.
 
-## 📄 License
+The original visual identity and active customization wizard are preserved; image delivery uses optimized WebP assets (logical catalog image filenames stay compatible). The previous unused customization implementation and local database service were removed.
 
-This project is licensed under the [MIT License](LICENSE).
+Before production: verify hosted rules and logs, test real mobile/browser order flow, configure account recovery/MFA, backup strategy, retention policy, and stronger anti-spam protection. Review privacy and terms with the business owner. Deploy only after these checks pass.

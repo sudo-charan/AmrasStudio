@@ -1,94 +1,89 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { ShoppingBag, Sparkles, ShoppingCart as CartIcon } from "lucide-react";
 
 import { useDatabase } from "../lib/store";
-import { CatalogItem, CartItem, Inquiry } from "../types";
+import { CatalogItem, CartItem } from "../types";
 import GlobalNavbar from "../components/layout/GlobalNavbar";
 import GlobalFooter from "../components/layout/GlobalFooter";
 import ShopCollection from "../components/Store/ShopCollection";
 import ShoppingCart from "../components/Store/ShoppingCart";
+import { reconcileCart, safeQuantity } from "../utils/order";
 import CustomizationWizard from "../components/Customization/CustomizationWizard";
 
 // ─── Tab Definition ────────────────────────────────────────────────────
 type StoreTab = "shop" | "customize";
 
 export default function Store() {
-  const { db, addInquiry } = useDatabase();
+  const { db, addInquiry, loading, error, refresh, configured } = useDatabase();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // Restore tab from URL parameter for deep-linking
-  const initialTab = searchParams.get("tab") === "customize" ? "customize" : "shop";
-  const [activeTab, setActiveTab] = useState<StoreTab>(initialTab);
-
-  // Shopping Cart State
-  const [cartItems, setCartItems] = useState<CartItem[]>(() => {
+  const activeTab: StoreTab =
+    searchParams.get("tab") === "customize" || searchParams.get("custom") === "true"
+      ? "customize"
+      : "shop";
+  const [cartLines, setCartLines] = useState<{ productId: string; quantity: number }[]>(() => {
     try {
-      const saved = localStorage.getItem("amras_cart");
-      return saved ? JSON.parse(saved) : [];
+      const saved: unknown = JSON.parse(localStorage.getItem("amras_cart_v2") || "[]");
+      if (!Array.isArray(saved)) return [];
+      return saved
+        .filter(
+          (line) => line && typeof line.productId === "string" && Number.isInteger(line.quantity),
+        )
+        .slice(0, 30);
     } catch {
       return [];
     }
   });
+  const cartItems: CartItem[] = reconcileCart(
+    cartLines.flatMap((line) => {
+      const product = db.catalog.find((item) => item.id === line.productId);
+      return product ? [{ product, quantity: line.quantity }] : [];
+    }),
+    db.catalog,
+  );
+  useEffect(() => {
+    try {
+      localStorage.setItem("amras_cart_v2", JSON.stringify(cartLines));
+    } catch {
+      /* private browsing: cart still works */
+    }
+  }, [cartLines]);
   const [cartOpen, setCartOpen] = useState(false);
 
-  const persistCart = (items: CartItem[]) => {
-    localStorage.setItem("amras_cart", JSON.stringify(items));
-  };
-
   const handleAddToCart = useCallback((item: CatalogItem, qty: number) => {
-    setCartItems((prev) => {
-      const existing = prev.find((c) => c.product.id === item.id);
-      let next: CartItem[];
-      if (existing) {
-        next = prev.map((c) =>
-          c.product.id === item.id ? { ...c, quantity: Math.min(c.quantity + qty, 99) } : c,
-        );
-      } else {
-        next = [...prev, { product: item, quantity: qty }];
-      }
-      persistCart(next);
-      return next;
+    if (!item.inStock) return;
+    setCartLines((prev) => {
+      const existing = prev.find((line) => line.productId === item.id);
+      return existing
+        ? prev.map((line) =>
+            line.productId === item.id
+              ? { ...line, quantity: safeQuantity(line.quantity + qty) }
+              : line,
+          )
+        : [...prev, { productId: item.id, quantity: safeQuantity(qty) }].slice(0, 30);
     });
     setCartOpen(true);
   }, []);
-
   const handleUpdateQuantity = useCallback((productId: string, qty: number) => {
-    setCartItems((prev) => {
-      const next =
-        qty <= 0
-          ? prev.filter((c) => c.product.id !== productId)
-          : prev.map((c) =>
-              c.product.id === productId ? { ...c, quantity: Math.min(qty, 99) } : c,
-            );
-      persistCart(next);
-      return next;
-    });
+    setCartLines((prev) =>
+      qty <= 0
+        ? prev.filter((line) => line.productId !== productId)
+        : prev.map((line) =>
+            line.productId === productId ? { ...line, quantity: safeQuantity(qty) } : line,
+          ),
+    );
   }, []);
-
-  const handleRemoveItem = useCallback((productId: string) => {
-    setCartItems((prev) => {
-      const next = prev.filter((c) => c.product.id !== productId);
-      persistCart(next);
-      return next;
-    });
-  }, []);
-
-  const handleClearCart = useCallback(() => {
-    localStorage.removeItem("amras_cart");
-    setCartItems([]);
-  }, []);
-
-  const handleAddInquiry = (inquiry: Inquiry) => {
-    addInquiry(inquiry);
-  };
-
+  const handleRemoveItem = useCallback(
+    (productId: string) =>
+      setCartLines((prev) => prev.filter((line) => line.productId !== productId)),
+    [],
+  );
+  const handleClearCart = useCallback(() => setCartLines([]), []);
   const handleTabChange = (tab: StoreTab) => {
-    setActiveTab(tab);
     setSearchParams(tab === "customize" ? { tab: "customize" } : {}, { replace: true });
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: "auto" });
   };
-
   const cartCount = cartItems.reduce((acc, c) => acc + c.quantity, 0);
 
   return (
@@ -152,12 +147,39 @@ export default function Store() {
             <div className="h-px flex-1 bg-[color:var(--border)]" />
           </div>
 
+          {loading && (
+            <p role="status" className="text-center py-4">
+              Loading live catalog…
+            </p>
+          )}
+          {error && (
+            <div
+              role="alert"
+              className="text-center border border-red-200 rounded p-3 text-red-700"
+            >
+              Unable to refresh the studio catalog.{" "}
+              <button onClick={() => void refresh()} className="underline">
+                Retry
+              </button>
+            </div>
+          )}
+          {!configured && (
+            <p className="text-xs text-center mb-4 text-[color:var(--muted-foreground)]">
+              Orders are coordinated through WhatsApp. The shared ordering system is not yet
+              available.
+            </p>
+          )}
+          {cartLines.length !== cartItems.length && !loading && (
+            <p role="status" className="text-xs text-center mb-4">
+              Some saved items are no longer available and cannot be ordered.
+            </p>
+          )}
           {/* ──────── Active Section Content ──────── */}
           {activeTab === "shop" ? (
             <ShopCollection db={db} onAddToCart={handleAddToCart} />
           ) : (
             <div className="py-4">
-              <CustomizationWizard />
+              <CustomizationWizard catalogReady={!loading && !error} />
             </div>
           )}
         </div>
@@ -186,10 +208,11 @@ export default function Store() {
         onRemoveItem={handleRemoveItem}
         onClearCart={handleClearCart}
         whatsappNumber={db.settings.whatsappNumber}
-        onAddInquiry={handleAddInquiry}
+        onAddInquiry={addInquiry}
+        catalogReady={!loading && !error}
       />
 
-      <GlobalFooter onOpenPrivacy={() => {}} onOpenTerms={() => {}} />
+      <GlobalFooter />
     </div>
   );
 }

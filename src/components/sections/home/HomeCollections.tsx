@@ -2,9 +2,9 @@ import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import SectionHeading from "../../ui/SectionHeading";
 
-import heroImg from "@/assets/images/hero/hero.jpg";
-import bridalImg from "@/assets/images/collections/bridal.jpg";
-import lampImg from "@/assets/images/collections/lamp.jpg";
+import heroImg from "@/assets/images/hero/hero.webp";
+import bridalImg from "@/assets/images/collections/bridal.webp";
+import lampImg from "@/assets/images/collections/lamp.webp";
 
 const collections = [
   {
@@ -43,6 +43,8 @@ export default function HomeCollections() {
             >
               <div className="relative aspect-[4/3] overflow-hidden">
                 <img
+                  loading="lazy"
+                  decoding="async"
                   src={item.img}
                   alt={item.title}
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"

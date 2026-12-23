@@ -28,6 +28,12 @@ export interface Inquiry {
   plushie: boolean;
   customNote: string;
   inspirationUrl?: string;
+  quantity?: number;
+  productId?: string;
+  shippingAddress?: string;
+  pincode?: string;
+  items?: { productId: string; quantity: number }[];
+  estimatedTotal?: number;
   message: string;
   budget?: string;
   status: "Pending" | "In Progress" | "Shipped" | "Delivered" | "Cancelled";

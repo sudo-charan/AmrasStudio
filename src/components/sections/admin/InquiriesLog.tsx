@@ -1,10 +1,12 @@
+import { useState } from "react";
 import { Eye, Download } from "lucide-react";
 import { Inquiry } from "../../../types";
+import { csvCell } from "../../../utils/order";
 import { formatDate } from "../../../utils";
 
 interface InquiriesLogProps {
   inquiries: Inquiry[];
-  updateInquiryStatus: (id: string, status: Inquiry["status"]) => void;
+  updateInquiryStatus: (id: string, status: Inquiry["status"]) => Promise<void>;
   setSelectedInquiry: (inq: Inquiry) => void;
 }
 
@@ -13,8 +15,17 @@ export default function InquiriesLog({
   updateInquiryStatus,
   setSelectedInquiry,
 }: InquiriesLogProps) {
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("all");
+  const filtered = inquiries.filter(
+    (i) =>
+      (status === "all" || i.status === status) &&
+      `${i.id} ${i.name} ${i.phone} ${i.silhouette}`
+        .toLowerCase()
+        .includes(search.trim().toLowerCase()),
+  );
   const exportToCSV = () => {
-    if (inquiries.length === 0) return;
+    if (filtered.length === 0) return;
     const headers = [
       "ID",
       "Timestamp",
@@ -33,25 +44,30 @@ export default function InquiriesLog({
       "CustomNote",
     ];
 
-    const rows = inquiries.map((i) => [
+    const rows = filtered.map((i) => [
       i.id,
       i.timestamp,
-      `"${i.name.replace(/"/g, '""')}"`,
-      `"${i.phone.replace(/"/g, '""')}"`,
-      `"${(i.email || "").replace(/"/g, '""')}"`,
-      `"${i.silhouette.replace(/"/g, '""')}"`,
-      `"${i.flowers.join(", ").replace(/"/g, '""')}"`,
-      `"${(i.colorTheme || "").replace(/"/g, '""')}"`,
-      `"${i.wrapType.replace(/"/g, '""')}"`,
+      i.name,
+      i.phone,
+      i.email,
+      i.silhouette,
+      i.flowers.join(", "),
+      i.colorTheme,
+      i.wrapType,
       i.lights ? "YES" : "NO",
       i.pearls ? "YES" : "NO",
       i.plushie ? "YES" : "NO",
       i.budget,
       i.status,
-      `"${(i.customNote || "").replace(/"/g, '""')}"`,
+      i.customNote,
+      i.quantity,
+      i.shippingAddress,
+      i.pincode,
+      JSON.stringify(i.items || []),
     ]);
-
-    const csvContent = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
+    const csvContent = [[...headers, "Quantity", "Shipping Address", "Pincode", "Items"], ...rows]
+      .map((r) => r.map(csvCell).join(","))
+      .join("\r\n");
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -60,6 +76,7 @@ export default function InquiriesLog({
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   return (
@@ -70,13 +87,35 @@ export default function InquiriesLog({
         </h2>
         <button
           onClick={exportToCSV}
-          disabled={inquiries.length === 0}
+          disabled={filtered.length === 0}
           className="btn-action-add cursor-pointer border-0 disabled:opacity-40 flex items-center gap-1.5"
         >
-          <Download className="h-4 w-4" /> Export CSV Backup
+          <Download className="h-4 w-4" /> Export filtered CSV
         </button>
       </div>
 
+      <div className="flex flex-wrap gap-3">
+        <input
+          aria-label="Search inquiries"
+          type="search"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search customer, product or reference"
+          className="flex-1 min-w-48 border bg-white rounded-lg px-3 py-2 text-sm"
+        />
+        <select
+          aria-label="Filter inquiry status"
+          value={status}
+          onChange={(e) => setStatus(e.target.value)}
+          className="border bg-white rounded-lg px-3 py-2 text-sm"
+        >
+          {["all", "Pending", "In Progress", "Shipped", "Delivered", "Cancelled"].map((value) => (
+            <option key={value} value={value}>
+              {value === "all" ? "All statuses" : value}
+            </option>
+          ))}
+        </select>
+      </div>
       <div className="bg-white border border-[color:var(--border)] rounded-xl overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
           <table className="admin-table">
@@ -85,13 +124,13 @@ export default function InquiriesLog({
                 <th>Date</th>
                 <th>Client Details</th>
                 <th>Bespoke Item</th>
-                <th>Invoiced Price</th>
+                <th>Estimated Price</th>
                 <th>Status</th>
                 <th>Inquiry Details</th>
               </tr>
             </thead>
             <tbody>
-              {inquiries.map((inq) => (
+              {filtered.map((inq) => (
                 <tr key={inq.id}>
                   <td className="text-xs">{formatDate(inq.timestamp)}</td>
                   <td>
@@ -116,7 +155,9 @@ export default function InquiriesLog({
                     <select
                       value={inq.status}
                       onChange={(e) =>
-                        updateInquiryStatus(inq.id, e.target.value as Inquiry["status"])
+                        void updateInquiryStatus(inq.id, e.target.value as Inquiry["status"]).catch(
+                          () => {},
+                        )
                       }
                       className={`text-[10px] font-semibold border rounded-full px-2 py-0.5 focus:outline-none status-${inq.status.toLowerCase().replace(" ", "")}`}
                     >
@@ -137,13 +178,13 @@ export default function InquiriesLog({
                   </td>
                 </tr>
               ))}
-              {inquiries.length === 0 && (
+              {filtered.length === 0 && (
                 <tr>
                   <td
                     colSpan={6}
                     className="text-center py-10 text-xs text-[color:var(--muted-foreground)]"
                   >
-                    No inquiries or custom requests recorded in the system.
+                    No inquiries match your selected filters.
                   </td>
                 </tr>
               )}

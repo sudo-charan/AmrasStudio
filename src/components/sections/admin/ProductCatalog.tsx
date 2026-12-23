@@ -16,9 +16,9 @@ import { formatCurrency } from "../../../utils";
 
 interface ProductCatalogProps {
   catalog: CatalogItem[];
-  updateCatalogItem: (item: CatalogItem) => void;
-  addCatalogItem: (item: CatalogItem) => void;
-  deleteCatalogItem: (id: string) => void;
+  updateCatalogItem: (item: CatalogItem) => Promise<void>;
+  addCatalogItem: (item: CatalogItem) => Promise<void>;
+  deleteCatalogItem: (id: string) => Promise<void>;
 }
 
 type CatalogFormState = {
@@ -87,10 +87,11 @@ function buildCatalogItem(form: CatalogFormState, existing?: CatalogItem): Catal
   const turnaroundDays = Number.parseInt(form.turnaroundDays, 10);
   const popularity = Number.parseInt(form.popularity, 10);
 
-  if (!form.title.trim() || Number.isNaN(basePrice) || basePrice < 0) return null;
+  if (!form.title.trim() || !Number.isFinite(basePrice) || basePrice < 0 || basePrice > 1000000)
+    return null;
 
   return {
-    id: existing?.id || `prod-${Date.now()}`,
+    id: existing?.id || `prod-${crypto.randomUUID()}`,
     title: form.title.trim(),
     desc: form.desc.trim(),
     category: form.category,
@@ -119,8 +120,8 @@ function getCustomImageValue(image: string) {
 
 function readProductImage(file: File) {
   return new Promise<string>((resolve, reject) => {
-    if (!file.type.startsWith("image/")) {
-      reject(new Error("Please upload an image file."));
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 10000000) {
+      reject(new Error("Please upload a JPEG, PNG or WebP under 10 MB."));
       return;
     }
 
@@ -213,6 +214,8 @@ function ProductForm({
         <div className="space-y-3">
           <div className="aspect-[4/5] overflow-hidden rounded-lg border border-[color:var(--border)] bg-[color:var(--stone)]/30">
             <img
+              loading="lazy"
+              decoding="async"
               src={previewSrc}
               alt={form.title || "Product preview"}
               onError={(event) => {
@@ -427,7 +430,7 @@ export default function ProductCatalog({
     setFormError("");
   };
 
-  const handleAddProductSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleAddProductSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const added = buildCatalogItem(newProd);
     if (!added) {
@@ -435,13 +438,18 @@ export default function ProductCatalog({
       return;
     }
 
-    addCatalogItem(added);
+    try {
+      await addCatalogItem(added);
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : "Unable to add product.");
+      return;
+    }
     setNewProd(blankProductForm);
     setAddingProduct(false);
     setFormError("");
   };
 
-  const handleEditProductSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleEditProductSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const currentItem = catalog.find((item) => item.id === editingId);
     if (!currentItem) return;
@@ -452,16 +460,25 @@ export default function ProductCatalog({
       return;
     }
 
-    updateCatalogItem(updated);
+    try {
+      await updateCatalogItem(updated);
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : "Unable to update product.");
+      return;
+    }
     setEditingId(null);
     setFormError("");
   };
 
-  const handleDeleteProduct = (item: CatalogItem) => {
+  const handleDeleteProduct = async (item: CatalogItem) => {
     const confirmed = window.confirm(`Delete "${item.title}" from the catalog?`);
     if (!confirmed) return;
 
-    deleteCatalogItem(item.id);
+    try {
+      await deleteCatalogItem(item.id);
+    } catch {
+      return;
+    }
     if (editingId === item.id) {
       setEditingId(null);
     }
@@ -527,6 +544,8 @@ export default function ProductCatalog({
                 <div className="grid grid-cols-[116px_1fr] sm:grid-cols-[150px_1fr] min-h-[180px]">
                   <div className="relative bg-[color:var(--stone)]/30">
                     <img
+                      loading="lazy"
+                      decoding="async"
                       src={imageSrc}
                       alt={item.title}
                       onError={(event) => {

@@ -1,15 +1,21 @@
 import { useEffect, useState } from "react";
 import { ArrowUpRight, Instagram, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { useDatabase } from "../../../lib/store";
 import SectionHeading from "../../ui/SectionHeading";
 
-import heroImg from "@/assets/images/hero/hero.jpg";
-import aboutImg from "@/assets/images/gallery/about.jpg";
-import bridalImg from "@/assets/images/collections/bridal.jpg";
-import singleImg from "@/assets/images/collections/single.jpg";
-import basketImg from "@/assets/images/collections/basket.jpg";
-import lampImg from "@/assets/images/collections/lamp.jpg";
+import heroImg from "@/assets/images/hero/hero.webp";
+import aboutImg from "@/assets/images/gallery/about.webp";
+import bridalImg from "@/assets/images/collections/bridal.webp";
+import singleImg from "@/assets/images/collections/single.webp";
+import basketImg from "@/assets/images/collections/basket.webp";
+import lampImg from "@/assets/images/collections/lamp.webp";
 
 export default function InstagramSection() {
+  const {
+    db: { settings },
+  } = useDatabase();
+  const instagramHandle = settings.instagram.replace(/^@/, "");
+  const instagramUrl = `https://instagram.com/${encodeURIComponent(instagramHandle)}`;
   const tiles = [heroImg, bridalImg, singleImg, basketImg, lampImg, aboutImg];
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [touchStart, setTouchStart] = useState<number | null>(null);
@@ -72,17 +78,12 @@ export default function InstagramSection() {
             eyebrow="On Instagram"
             title={
               <>
-                @<em className="italic text-[color:var(--rose-deep)]">amrasstudio.co</em>
+                @<em className="italic text-[color:var(--rose-deep)]">{instagramHandle}</em>
               </>
             }
             subtitle="A quiet feed of new pieces, behind-the-scenes and studio moments."
           />
-          <a
-            href="https://instagram.com/amrasstudio.co"
-            target="_blank"
-            rel="noreferrer"
-            className="btn-primary shrink-0"
-          >
+          <a href={instagramUrl} target="_blank" rel="noreferrer" className="btn-primary shrink-0">
             Follow the Studio
           </a>
         </div>
@@ -131,6 +132,8 @@ export default function InstagramSection() {
             {/* Active Image */}
             <div className="relative overflow-hidden rounded-xl border border-white/10 shadow-2xl bg-black max-w-[85vw] max-h-[70vh]">
               <img
+                loading="lazy"
+                decoding="async"
                 src={tiles[lightboxIndex]}
                 alt={`Studio creation preview`}
                 className="object-contain max-h-[70vh] select-none"
@@ -155,13 +158,13 @@ export default function InstagramSection() {
               Creation {lightboxIndex + 1} of {tiles.length}
             </span>
             <a
-              href="https://instagram.com/amrasstudio.co"
+              href={instagramUrl}
               target="_blank"
               rel="noreferrer"
               onClick={(e) => e.stopPropagation()}
               className="inline-flex items-center gap-1.5 text-xs text-[color:var(--blush)] hover:text-white transition-colors"
             >
-              View post on Instagram <ArrowUpRight className="h-3.5 w-3.5" />
+              Visit our Instagram <ArrowUpRight className="h-3.5 w-3.5" />
             </a>
           </div>
 

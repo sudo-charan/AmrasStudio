@@ -1,6 +1,10 @@
 import { lazy, Suspense } from "react";
-import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Link, Navigate } from "react-router-dom";
 
+import RouteMetadata from "./components/layout/RouteMetadata";
+import ErrorBoundary from "./components/ui/ErrorBoundary";
+const Policies = lazy(() => import("./pages/Policies"));
+const Track = lazy(() => import("./pages/Track"));
 const Home = lazy(() => import("./pages/Home"));
 const Store = lazy(() => import("./pages/Store"));
 const About = lazy(() => import("./pages/About"));
@@ -18,18 +22,25 @@ const PageLoader = () => (
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <Suspense fallback={<PageLoader />}>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/store" element={<Store />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/faq" element={<FAQ />} />
-          <Route path="/hidden-admin-gateway" element={<Admin />} />
-          <Route path="*" element={<NotFoundComponent />} />
-        </Routes>
-      </Suspense>
-    </BrowserRouter>
+    <ErrorBoundary>
+      <BrowserRouter>
+        <RouteMetadata />
+        <Suspense fallback={<PageLoader />}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/store" element={<Store />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/faq" element={<FAQ />} />
+            <Route path="/privacy" element={<Policies kind="privacy" />} />
+            <Route path="/terms" element={<Policies kind="terms" />} />
+            <Route path="/track" element={<Track />} />
+            <Route path="/admin" element={<Admin />} />
+            <Route path="/hidden-admin-gateway" element={<Navigate replace to="/admin" />} />
+            <Route path="*" element={<NotFoundComponent />} />
+          </Routes>
+        </Suspense>
+      </BrowserRouter>
+    </ErrorBoundary>
   );
 }
 

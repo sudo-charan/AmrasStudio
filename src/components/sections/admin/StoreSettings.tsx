@@ -3,10 +3,11 @@ import { StoreSettings as SettingsType } from "../../../types";
 
 interface StoreSettingsProps {
   settings: SettingsType;
-  updateSettings: (s: SettingsType) => void;
+  updateSettings: (s: SettingsType) => Promise<void>;
 }
 
 export default function StoreSettings({ settings, updateSettings }: StoreSettingsProps) {
+  const [dirty, setDirty] = useState(false);
   const [settingsForm, setSettingsForm] = useState({
     whatsappNumber: "",
     email: "",
@@ -17,7 +18,7 @@ export default function StoreSettings({ settings, updateSettings }: StoreSetting
   });
 
   useEffect(() => {
-    if (settings) {
+    if (settings && !dirty) {
       setSettingsForm({
         whatsappNumber: settings.whatsappNumber,
         email: settings.email,
@@ -27,12 +28,18 @@ export default function StoreSettings({ settings, updateSettings }: StoreSetting
         youtube: settings.youtube || "",
       });
     }
-  }, [settings]);
+  }, [settings, dirty]);
 
-  const handleSettingsSubmit = (e: React.FormEvent) => {
+  const [notice, setNotice] = useState("");
+  const handleSettingsSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    updateSettings(settingsForm);
-    alert("Store settings updated successfully!");
+    try {
+      await updateSettings(settingsForm);
+      setDirty(false);
+      setNotice("Store settings saved.");
+    } catch (err) {
+      setNotice(err instanceof Error ? err.message : "Save failed.");
+    }
   };
 
   return (
@@ -41,6 +48,11 @@ export default function StoreSettings({ settings, updateSettings }: StoreSetting
         Studio Global Configurations
       </h2>
 
+      {notice && (
+        <p role="status" className="text-sm">
+          {notice}
+        </p>
+      )}
       <form
         onSubmit={handleSettingsSubmit}
         className="bg-white border border-[color:var(--border)] p-6 rounded-xl space-y-4 max-w-xl text-left"
@@ -54,7 +66,10 @@ export default function StoreSettings({ settings, updateSettings }: StoreSetting
               type="text"
               required
               value={settingsForm.whatsappNumber}
-              onChange={(e) => setSettingsForm({ ...settingsForm, whatsappNumber: e.target.value })}
+              onChange={(e) => {
+                setDirty(true);
+                setSettingsForm({ ...settingsForm, whatsappNumber: e.target.value });
+              }}
               placeholder="+91 99999 99999"
               className="w-full bg-transparent border border-[color:var(--border)] rounded px-3 py-2 text-xs focus:outline-none focus:border-[color:var(--olive)] font-mono text-left"
             />
@@ -68,7 +83,10 @@ export default function StoreSettings({ settings, updateSettings }: StoreSetting
               type="email"
               required
               value={settingsForm.email}
-              onChange={(e) => setSettingsForm({ ...settingsForm, email: e.target.value })}
+              onChange={(e) => {
+                setDirty(true);
+                setSettingsForm({ ...settingsForm, email: e.target.value });
+              }}
               className="w-full bg-transparent border border-[color:var(--border)] rounded px-3 py-2 text-xs focus:outline-none focus:border-[color:var(--olive)] text-left"
             />
           </div>
@@ -78,7 +96,10 @@ export default function StoreSettings({ settings, updateSettings }: StoreSetting
               type="text"
               required
               value={settingsForm.address}
-              onChange={(e) => setSettingsForm({ ...settingsForm, address: e.target.value })}
+              onChange={(e) => {
+                setDirty(true);
+                setSettingsForm({ ...settingsForm, address: e.target.value });
+              }}
               className="w-full bg-transparent border border-[color:var(--border)] rounded px-3 py-2 text-xs focus:outline-none focus:border-[color:var(--olive)] text-left"
             />
           </div>
@@ -90,7 +111,10 @@ export default function StoreSettings({ settings, updateSettings }: StoreSetting
               type="text"
               required
               value={settingsForm.targetAudience}
-              onChange={(e) => setSettingsForm({ ...settingsForm, targetAudience: e.target.value })}
+              onChange={(e) => {
+                setDirty(true);
+                setSettingsForm({ ...settingsForm, targetAudience: e.target.value });
+              }}
               className="w-full bg-transparent border border-[color:var(--border)] rounded px-3 py-2 text-xs focus:outline-none focus:border-[color:var(--olive)] text-left"
             />
           </div>
@@ -100,7 +124,10 @@ export default function StoreSettings({ settings, updateSettings }: StoreSetting
               <input
                 type="text"
                 value={settingsForm.instagram}
-                onChange={(e) => setSettingsForm({ ...settingsForm, instagram: e.target.value })}
+                onChange={(e) => {
+                  setDirty(true);
+                  setSettingsForm({ ...settingsForm, instagram: e.target.value });
+                }}
                 className="w-full bg-transparent border border-[color:var(--border)] rounded px-3 py-2 text-xs focus:outline-none focus:border-[color:var(--olive)] text-left"
               />
             </div>
@@ -109,7 +136,10 @@ export default function StoreSettings({ settings, updateSettings }: StoreSetting
               <input
                 type="text"
                 value={settingsForm.youtube}
-                onChange={(e) => setSettingsForm({ ...settingsForm, youtube: e.target.value })}
+                onChange={(e) => {
+                  setDirty(true);
+                  setSettingsForm({ ...settingsForm, youtube: e.target.value });
+                }}
                 className="w-full bg-transparent border border-[color:var(--border)] rounded px-3 py-2 text-xs focus:outline-none focus:border-[color:var(--olive)] text-left"
               />
             </div>

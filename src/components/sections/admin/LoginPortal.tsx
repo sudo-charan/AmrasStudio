@@ -8,6 +8,7 @@ interface LoginPortalProps {
   passwordInput: string;
   setPasswordInput: (s: string) => void;
   authError: string;
+  disabled: boolean;
   handleLogin: (e: React.FormEvent) => void;
 }
 
@@ -17,6 +18,7 @@ export default function LoginPortal({
   passwordInput,
   setPasswordInput,
   authError,
+  disabled,
   handleLogin,
 }: LoginPortalProps) {
   return (
@@ -29,7 +31,10 @@ export default function LoginPortal({
         </p>
 
         {authError && (
-          <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded text-left text-xs text-red-700 flex items-start gap-2">
+          <div
+            role="alert"
+            className="mt-4 p-3 bg-red-50 border border-red-200 rounded text-left text-xs text-red-700 flex items-start gap-2"
+          >
             <AlertCircle className="h-4.5 w-4.5 shrink-0 mt-0.5" />
             <span>{authError}</span>
           </div>
@@ -43,7 +48,8 @@ export default function LoginPortal({
               required
               value={emailInput}
               onChange={(e) => setEmailInput(e.target.value)}
-              placeholder="amrasstudio.co@gmail.com"
+              autoComplete="username"
+              placeholder="Owner email"
               className="w-full bg-transparent border-b border-[color:var(--olive)]/30 focus:border-[color:var(--olive)] py-2 text-xs outline-none text-left"
             />
           </div>
@@ -54,13 +60,15 @@ export default function LoginPortal({
               required
               value={passwordInput}
               onChange={(e) => setPasswordInput(e.target.value)}
+              autoComplete="current-password"
               placeholder="••••••••"
               className="w-full bg-transparent border-b border-[color:var(--olive)]/30 focus:border-[color:var(--olive)] py-2 text-xs outline-none text-left"
             />
           </div>
           <button
             type="submit"
-            className="btn-primary w-full mt-6 text-xs py-2.5 cursor-pointer border-0"
+            disabled={disabled}
+            className="btn-primary disabled:opacity-50 w-full mt-6 text-xs py-2.5 cursor-pointer border-0"
           >
             Secure Sign in
           </button>

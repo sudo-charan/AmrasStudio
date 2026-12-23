@@ -1,352 +1,169 @@
-import { useState, useEffect } from "react";
-import { CatalogItem, Inquiry, StoreSettings, LocalDatabase } from "../types";
-import { storageService } from "../services/storage";
+import { useCallback, useEffect, useState } from "react";
+import type { CatalogItem, Inquiry, StoreSettings, LocalDatabase } from "../types";
+import { DEFAULT_CATALOG, DEFAULT_SETTINGS } from "./defaults";
+import { supabase } from "./supabase";
 
-const DEFAULT_CATALOG: CatalogItem[] = [
-  {
-    id: "bridal-bouquets",
-    title: "Bridal Bouquets",
-    desc: "Everlasting bridal arrangements, designed around your day.",
-    category: "bouquets",
-    basePrice: 2999,
-    image: "20260715_160111.jpg",
-    inStock: true,
-    turnaroundDays: 14,
-    flowers: ["Roses", "Baby's Breath", "Orchids"],
-    colors: ["Pink", "White", "Beige"],
-    popularity: 5,
-    created: "2026-01-10T12:00:00Z",
-  },
-  {
-    id: "handmade-bouquets",
-    title: "Handmade Bouquets",
-    desc: "Signature bouquets in seasonal palettes.",
-    category: "bouquets",
-    basePrice: 1499,
-    image: "20260715_160112.jpg",
-    inStock: true,
-    turnaroundDays: 4,
-    flowers: ["Roses", "Tulips", "Lavender"],
-    colors: ["Red", "Lavender", "Pink"],
-    popularity: 4,
-    created: "2026-02-15T12:00:00Z",
-  },
-  {
-    id: "single-flowers",
-    title: "Single Flowers",
-    desc: "One stem, one story — for quiet gestures.",
-    category: "single",
-    basePrice: 299,
-    image: "20260715_160333.jpg",
-    inStock: true,
-    turnaroundDays: 2,
-    flowers: ["Tulips", "Roses", "Gerbera Daisies"],
-    colors: ["Yellow", "Red", "Pink"],
-    popularity: 4,
-    created: "2026-03-01T12:00:00Z",
-  },
-  {
-    id: "flower-baskets",
-    title: "Flower Baskets",
-    desc: "Woven baskets brimming with soft blooms.",
-    category: "basket",
-    basePrice: 1899,
-    image: "20260715_160352.jpg",
-    inStock: true,
-    turnaroundDays: 5,
-    flowers: ["Lilies", "Sunflowers", "Gerbera Daisies"],
-    colors: ["Yellow", "White", "Pink"],
-    popularity: 5,
-    created: "2026-03-10T12:00:00Z",
-  },
-  {
-    id: "floral-lamps",
-    title: "Floral Lamps",
-    desc: "Sculptural lamps that glow through petals.",
-    category: "lamp",
-    basePrice: 2199,
-    image: "20260715_160436.jpg",
-    inStock: true,
-    turnaroundDays: 7,
-    flowers: ["Lilies", "Sunflowers"],
-    colors: ["Yellow", "Beige"],
-    popularity: 5,
-    created: "2026-03-20T12:00:00Z",
-  },
-  {
-    id: "custom-arrangements",
-    title: "Custom Floral Arrangements",
-    desc: "Commission a one-of-a-kind piece tailored to the person, the moment, and the palette you love.",
-    category: "custom",
-    basePrice: 1999,
-    image: "20260424_155841.jpg",
-    inStock: true,
-    turnaroundDays: 10,
-    flowers: ["Roses", "Lilies", "Orchids"],
-    colors: ["Beige", "Lavender", "Pink"],
-    popularity: 3,
-    created: "2026-04-01T12:00:00Z",
-  },
-  {
-    id: "gift-sets",
-    title: "Personalized Gift Sets",
-    desc: "Bespoke gift boxes with flower arrangements, custom cards, and delicate details.",
-    category: "custom",
-    basePrice: 2499,
-    image: "20260429_172500.jpg",
-    inStock: true,
-    turnaroundDays: 8,
-    flowers: ["Roses", "Tulips"],
-    colors: ["Pink", "Red", "White"],
-    popularity: 4,
-    created: "2026-04-10T12:00:00Z",
-  },
-  {
-    id: "plushies",
-    title: "Plushie Add-ons",
-    desc: "Adorable soft plushies lovingly styled alongside your blooms.",
-    category: "plushies",
-    basePrice: 299,
-    image: "20251103_180644.jpg",
-    inStock: true,
-    turnaroundDays: 2,
-    flowers: [],
-    colors: ["Beige", "White"],
-    popularity: 4,
-    created: "2026-04-15T12:00:00Z",
-  },
-  {
-    id: "fairy-lights",
-    title: "LED Fairy Lights",
-    desc: "Warm golden copper string lights to add an ambient glow.",
-    category: "accessories",
-    basePrice: 100,
-    image: "20251114_171304.jpg",
-    inStock: true,
-    turnaroundDays: 1,
-    flowers: [],
-    colors: ["Yellow"],
-    popularity: 5,
-    created: "2026-05-01T12:00:00Z",
-  },
-  {
-    id: "pearl-accents",
-    title: "Pearl Embellishments",
-    desc: "Elegant strands of pearls to highlight bouquet wrappers.",
-    category: "accessories",
-    basePrice: 80,
-    image: "20251128_092317.jpg",
-    inStock: true,
-    turnaroundDays: 1,
-    flowers: [],
-    colors: ["White"],
-    popularity: 3,
-    created: "2026-05-05T12:00:00Z",
-  },
-];
-
-const DEFAULT_PRODUCT_IMAGE = "20260715_160112.jpg";
-
-const DEFAULT_PRODUCT_IMAGE_BY_ID: Record<string, string> = {
-  "bridal-bouquets": "20260715_160111.jpg",
-  "handmade-bouquets": "20260715_160112.jpg",
-  "single-flowers": "20260715_160333.jpg",
-  "flower-baskets": "20260715_160352.jpg",
-  "floral-lamps": "20260715_160436.jpg",
-  "custom-arrangements": "20260424_155841.jpg",
-  "gift-sets": "20260429_172500.jpg",
-  plushies: "20251103_180644.jpg",
-  "fairy-lights": "20251114_171304.jpg",
-  "pearl-accents": "20251128_092317.jpg",
+const initialDatabase: LocalDatabase = {
+  catalog: DEFAULT_CATALOG,
+  inquiries: [],
+  settings: DEFAULT_SETTINGS,
 };
+const UPDATE_EVENT = "amras_catalog_changed";
 
-const DEFAULT_PRODUCT_IMAGE_BY_CATEGORY: Record<string, string> = {
-  bouquets: "20260715_160112.jpg",
-  single: "20260715_160333.jpg",
-  basket: "20260715_160352.jpg",
-  lamp: "20260715_160436.jpg",
-  custom: "20260424_155841.jpg",
-  plushies: "20251103_180644.jpg",
-  accessories: "20251114_171304.jpg",
-  addon: "20251114_171304.jpg",
-};
-
-const DEFAULT_SETTINGS: StoreSettings = {
-  whatsappNumber: "+919833772211",
-  email: "amrasstudio.co@gmail.com",
-  address: "Margao, Goa, India, 403707",
-  targetAudience: "Men & Women",
-  instagram: "@amrasstudio.co",
-  youtube: "@amrasstudio",
-};
-
-const DEFAULT_INQUIRIES: Inquiry[] = [
-  {
-    id: "inq-101",
-    timestamp: new Date(Date.now() - 3600000 * 24 * 2).toISOString(),
-    name: "Rohan D'Souza",
-    phone: "+91 98221 12345",
-    email: "rohan@gmail.com",
-    silhouette: "Handmade Bouquets",
-    flowers: ["Roses", "Tulips", "Baby's Breath"],
-    colorTheme: "Blush Pink & Beige",
-    wrapType: "Handmade Paper",
-    lights: true,
-    pearls: false,
-    plushie: false,
-    customNote: "Happy 25th Wedding Anniversary Mom and Dad! Love, Rohan.",
-    message: "I need this delivered in Margao by next Tuesday if possible. Thank you!",
-    budget: "1800",
-    status: "In Progress",
-  },
-  {
-    id: "inq-102",
-    timestamp: new Date(Date.now() - 3600000 * 5).toISOString(),
-    name: "Komal Sharma",
-    phone: "+91 99110 54321",
-    email: "komal.sharma@yahoo.com",
-    silhouette: "Floral Lamps",
-    flowers: ["Lilies", "Sunflowers"],
-    colorTheme: "Warm Yellows & Neutrals",
-    wrapType: "None",
-    lights: true,
-    pearls: true,
-    plushie: true,
-    customNote: "Happy Birthday Sis!",
-    message: "Would love the fairy lights to be warm yellow.",
-    budget: "2500",
-    status: "Pending",
-  },
-];
-
-function isCustomImageSource(image: string) {
-  return /^(data:image\/|https?:\/\/|blob:|\/)/i.test(image);
+function requireBackend() {
+  if (!supabase) throw new Error("The studio backend is not configured.");
+  return supabase;
 }
 
-function getDefaultProductImage(item: CatalogItem) {
-  return (
-    DEFAULT_PRODUCT_IMAGE_BY_ID[item.id] ||
-    DEFAULT_PRODUCT_IMAGE_BY_CATEGORY[item.category] ||
-    DEFAULT_PRODUCT_IMAGE
-  );
+function check(result: { error: { message: string } | null }) {
+  if (result.error) throw new Error(result.error.message);
 }
 
-function normalizeCatalogImages(catalog: CatalogItem[]) {
-  let changed = false;
-
-  const normalized = catalog.map((item) => {
-    const image = item.image?.trim() || "";
-
-    if (isCustomImageSource(image)) {
-      return image === item.image ? item : { ...item, image };
-    }
-
-    if (image && image !== "hero.jpg") {
-      return image === item.image ? item : { ...item, image };
-    }
-
-    changed = true;
-    return {
-      ...item,
-      image: getDefaultProductImage(item),
-    };
-  });
-
-  return { catalog: normalized, changed };
-}
-
-export function getDatabase(): LocalDatabase {
-  localStorage.removeItem("amras_db"); // TEMPORARY CLEAR FOR UPDATE
-  const localDb = storageService.getDatabase();
-  if (!localDb) {
-    const { catalog } = normalizeCatalogImages(DEFAULT_CATALOG);
-    const initialDb: LocalDatabase = {
-      catalog,
-      inquiries: DEFAULT_INQUIRIES,
-      settings: DEFAULT_SETTINGS,
-    };
-    storageService.saveDatabase(initialDb);
-    return initialDb;
+let publicCache: { value: Pick<LocalDatabase, "catalog" | "settings">; expires: number } | null =
+  null;
+let publicRequest: Promise<Pick<LocalDatabase, "catalog" | "settings">> | null = null;
+async function fetchPublicData() {
+  if (publicCache && publicCache.expires > Date.now()) return publicCache.value;
+  if (publicRequest) return publicRequest;
+  const client = requireBackend();
+  publicRequest = (async () => {
+    const [catalog, settings] = await Promise.all([
+      client.from("products").select("*").order("created", { ascending: false }),
+      client.from("store_settings").select("*").eq("id", 1).single(),
+    ]);
+    check(catalog);
+    check(settings);
+    const { id: _id, ...publicSettings } = settings.data as StoreSettings & { id: number };
+    const value = { catalog: (catalog.data || []) as CatalogItem[], settings: publicSettings };
+    publicCache = { value, expires: Date.now() + 3000 };
+    return value;
+  })();
+  try {
+    return await publicRequest;
+  } finally {
+    publicRequest = null;
   }
-  const { catalog, changed } = normalizeCatalogImages(localDb.catalog || DEFAULT_CATALOG);
-  const nextDb = {
-    catalog,
-    inquiries: localDb.inquiries || DEFAULT_INQUIRIES,
-    settings: { ...DEFAULT_SETTINGS, ...localDb.settings },
-  };
-
-  if (changed) {
-    storageService.saveDatabase(nextDb);
+}
+export async function submitInquiry(inquiry: Inquiry): Promise<"saved" | "whatsapp-only"> {
+  if (!supabase) return "whatsapp-only";
+  // No returning rows: anonymous guests never receive private inquiry records.
+  const result = await supabase.from("inquiries").insert(inquiry);
+  if (result.error?.code === "23505") {
+    // Retrying the exact same UUID after an ambiguous network error is safe.
+    const existing = await supabase.rpc("track_inquiry", { reference: inquiry.id });
+    if (!existing.error && existing.data) return "saved";
   }
-
-  return nextDb;
+  check(result);
+  return "saved";
 }
 
-export function saveDatabase(db: LocalDatabase) {
-  storageService.saveDatabase(db);
-  window.dispatchEvent(new Event("amras_db_update"));
-}
-
-export function useDatabase() {
-  const [db, setDb] = useState<LocalDatabase>(() => getDatabase());
+export function useDatabase(admin = false) {
+  const [db, setDb] = useState<LocalDatabase>(initialDatabase);
+  const [loading, setLoading] = useState(Boolean(supabase));
+  const [error, setError] = useState("");
+  const refresh = useCallback(async () => {
+    if (!supabase) {
+      setLoading(false);
+      return;
+    }
+    try {
+      const [publicData, inquiries] = await Promise.all([
+        fetchPublicData(),
+        admin
+          ? supabase.from("inquiries").select("*").order("timestamp", { ascending: false })
+          : Promise.resolve({ data: [], error: null }),
+      ]);
+      check(inquiries);
+      setDb({ ...publicData, inquiries: (inquiries.data || []) as Inquiry[] });
+      setError("");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to load studio data.");
+    } finally {
+      setLoading(false);
+    }
+  }, [admin]);
 
   useEffect(() => {
-    const handleUpdate = () => {
-      setDb(getDatabase());
-    };
-    window.addEventListener("amras_db_update", handleUpdate);
-    window.addEventListener("storage", handleUpdate);
+    void refresh();
+    window.addEventListener(UPDATE_EVENT, refresh);
+    window.addEventListener("focus", refresh);
+    const timer = window.setInterval(refresh, admin ? 15000 : 60000);
+    const channel = supabase
+      ?.channel(`studio-${admin ? "admin" : "public"}-${crypto.randomUUID()}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "products" }, refresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "store_settings" }, refresh);
+    if (admin)
+      channel?.on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "inquiries" },
+        refresh,
+      );
+    channel?.subscribe();
     return () => {
-      window.removeEventListener("amras_db_update", handleUpdate);
-      window.removeEventListener("storage", handleUpdate);
+      window.removeEventListener(UPDATE_EVENT, refresh);
+      window.removeEventListener("focus", refresh);
+      window.clearInterval(timer);
+      if (channel && supabase) void supabase.removeChannel(channel);
     };
-  }, []);
+  }, [refresh, admin]);
 
-  const updateCatalogItem = (updated: CatalogItem) => {
-    const updatedCatalog = db.catalog.map((item) => (item.id === updated.id ? updated : item));
-    const newDb = { ...db, catalog: updatedCatalog };
-    saveDatabase(newDb);
-    setDb(newDb);
-  };
-
-  const addCatalogItem = (newItem: CatalogItem) => {
-    const newDb = { ...db, catalog: [...db.catalog, newItem] };
-    saveDatabase(newDb);
-    setDb(newDb);
-  };
-
-  const deleteCatalogItem = (id: string) => {
-    const newDb = { ...db, catalog: db.catalog.filter((item) => item.id !== id) };
-    saveDatabase(newDb);
-    setDb(newDb);
-  };
-
-  const addInquiry = (newInquiry: Inquiry) => {
-    const newDb = { ...db, inquiries: [newInquiry, ...db.inquiries] };
-    saveDatabase(newDb);
-    setDb(newDb);
-  };
-
-  const updateInquiryStatus = (id: string, status: Inquiry["status"]) => {
-    const updatedInquiries = db.inquiries.map((inq) => (inq.id === id ? { ...inq, status } : inq));
-    const newDb = { ...db, inquiries: updatedInquiries };
-    saveDatabase(newDb);
-    setDb(newDb);
-  };
-
-  const updateSettings = (newSettings: StoreSettings) => {
-    const newDb = { ...db, settings: newSettings };
-    saveDatabase(newDb);
-    setDb(newDb);
-  };
-
+  // Never expose cached administrative data in public views, even during sign-out.
+  const publicDb = admin ? db : { ...db, inquiries: [] };
+  async function mutate(action: () => PromiseLike<{ error: { message: string } | null }>) {
+    try {
+      setError("");
+      check(await action());
+      publicCache = null;
+      await refresh();
+      window.dispatchEvent(new Event(UPDATE_EVENT));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to save changes.");
+      throw err;
+    }
+  }
+  async function prepareProduct(item: CatalogItem) {
+    if (!item.image.startsWith("data:image/")) return item;
+    const client = requireBackend();
+    const file = await fetch(item.image).then((res) => res.blob());
+    if (file.type !== "image/jpeg" || file.size > 3_000_000)
+      throw new Error("Choose a JPEG image under 3 MB.");
+    const path = `${crypto.randomUUID()}.jpg`;
+    check(
+      await client.storage
+        .from("catalog-images")
+        .upload(path, file, { contentType: file.type, upsert: false }),
+    );
+    return {
+      ...item,
+      image: client.storage.from("catalog-images").getPublicUrl(path).data.publicUrl,
+    };
+  }
   return {
-    db,
-    updateCatalogItem,
-    addCatalogItem,
-    deleteCatalogItem,
-    addInquiry,
-    updateInquiryStatus,
-    updateSettings,
+    db: publicDb,
+    loading,
+    error,
+    refresh,
+    configured: Boolean(supabase),
+    addInquiry: submitInquiry,
+    updateCatalogItem: async (item: CatalogItem) => {
+      const updated = await prepareProduct(item);
+      await mutate(() =>
+        requireBackend().from("products").update(updated).eq("id", item.id).select("id").single(),
+      );
+    },
+    addCatalogItem: async (item: CatalogItem) => {
+      const added = await prepareProduct(item);
+      await mutate(() => requireBackend().from("products").insert(added).select("id").single());
+    },
+    deleteCatalogItem: (id: string) =>
+      mutate(() => requireBackend().from("products").delete().eq("id", id).select("id").single()),
+    updateInquiryStatus: (id: string, status: Inquiry["status"]) =>
+      mutate(() =>
+        requireBackend().from("inquiries").update({ status }).eq("id", id).select("id").single(),
+      ),
+    updateSettings: (settings: StoreSettings) =>
+      mutate(() =>
+        requireBackend().from("store_settings").update(settings).eq("id", 1).select("id").single(),
+      ),
   };
 }
